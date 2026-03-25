@@ -1,0 +1,1379 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>OWL · Pipeline de Vendas</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --yellow: #8B5E3C;
+    --yellow-dark: #6B4423;
+    --yellow-light: #F5EDE4;
+    --black: #111111;
+    --gray-900: #1a1a1a;
+    --gray-800: #2d2d2d;
+    --gray-200: #e8e8e8;
+    --gray-100: #f4f4f4;
+    --gray-50: #fafafa;
+    --white: #ffffff;
+    --green: #22c55e;
+    --red: #ef4444;
+    --blue: #3b82f6;
+    --orange: #f97316;
+    --sidebar-w: 56px;
+    --header-h: 58px;
+    --shadow-sm: 0 1px 3px rgba(0,0,0,0.08);
+    --shadow-md: 0 4px 12px rgba(0,0,0,0.10);
+    --shadow-lg: 0 8px 24px rgba(0,0,0,0.13);
+    --radius: 10px;
+    --radius-sm: 6px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--gray-50);
+    color: var(--black);
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  /* ── HEADER ── */
+  header {
+    height: var(--header-h);
+    background: var(--white);
+    border-bottom: 1px solid var(--gray-200);
+    display: flex;
+    align-items: center;
+    padding: 0 20px 0 12px;
+    gap: 16px;
+    z-index: 100;
+    flex-shrink: 0;
+  }
+
+  .logo-wrap {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 180px;
+  }
+
+  .logo-icon {
+    width: 36px; height: 36px;
+    background: transparent;
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 28px;
+    flex-shrink: 0;
+  }
+
+  .logo-text { line-height: 1; }
+  .logo-text strong { font-family: 'Syne', sans-serif; font-size: 15px; font-weight: 800; }
+  .logo-text span { font-size: 10px; color: #888; text-transform: uppercase; letter-spacing: .05em; display: block; }
+
+  .header-search {
+    flex: 1;
+    max-width: 360px;
+    position: relative;
+  }
+
+  .header-search input {
+    width: 100%;
+    height: 34px;
+    border: 1px solid var(--gray-200);
+    border-radius: 8px;
+    padding: 0 12px 0 34px;
+    font-family: inherit;
+    font-size: 13px;
+    background: var(--gray-50);
+    color: var(--black);
+    outline: none;
+    transition: border .15s;
+  }
+  .header-search input:focus { border-color: var(--yellow); background: var(--white); }
+  .header-search svg { position: absolute; left: 10px; top: 50%; transform: translateY(-50%); color: #aaa; }
+
+  .header-spacer { flex: 1; }
+
+  .notif-btn {
+    width: 34px; height: 34px;
+    border: 1px solid var(--gray-200);
+    border-radius: 8px;
+    background: var(--white);
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer;
+    position: relative;
+    transition: background .15s;
+  }
+  .notif-btn:hover { background: var(--gray-100); }
+  .notif-dot {
+    position: absolute; top: 6px; right: 6px;
+    width: 7px; height: 7px;
+    background: var(--yellow);
+    border-radius: 50%;
+    border: 1.5px solid white;
+  }
+
+  .user-pill {
+    display: flex; align-items: center; gap: 8px;
+    padding: 4px 10px 4px 4px;
+    border: 1px solid var(--gray-200);
+    border-radius: 20px;
+    cursor: pointer;
+    transition: background .15s;
+    font-size: 13px;
+  }
+  .user-pill:hover { background: var(--gray-100); }
+  .user-avatar {
+    width: 28px; height: 28px;
+    background: var(--yellow);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 12px; font-weight: 700;
+  }
+  .user-info { line-height: 1.2; }
+  .user-info strong { font-size: 12px; font-weight: 600; display: block; }
+  .user-info span { font-size: 10px; color: #888; }
+
+  /* ── LAYOUT ── */
+  .app-body {
+    display: flex;
+    flex: 1;
+    overflow: hidden;
+  }
+
+  /* ── SIDEBAR ── */
+  aside {
+    width: var(--sidebar-w);
+    background: var(--white);
+    border-right: 1px solid var(--gray-200);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 12px 0;
+    gap: 4px;
+    flex-shrink: 0;
+  }
+
+  .nav-btn {
+    width: 38px; height: 38px;
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer;
+    color: #aaa;
+    transition: all .15s;
+    border: none; background: transparent;
+  }
+  .nav-btn:hover { background: var(--gray-100); color: var(--black); }
+  .nav-btn.active { background: var(--yellow-light); color: var(--yellow-dark); }
+
+  .sidebar-bot {
+    margin-top: auto;
+  }
+
+  /* ── MAIN ── */
+  main {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  /* ── TABS ── */
+  .tabs-bar {
+    background: var(--white);
+    border-bottom: 1px solid var(--gray-200);
+    display: flex;
+    align-items: center;
+    padding: 0 20px;
+    gap: 4px;
+    flex-shrink: 0;
+  }
+
+  .tab {
+    padding: 14px 14px 12px;
+    font-size: 13px;
+    font-weight: 500;
+    color: #888;
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    display: flex; align-items: center; gap: 6px;
+    transition: color .15s;
+    white-space: nowrap;
+  }
+  .tab:hover { color: var(--black); }
+  .tab.active { color: var(--black); border-bottom-color: var(--yellow); font-weight: 600; }
+
+  /* ── CONTENT ── */
+  .content {
+    flex: 1;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* ── TOOLBAR ── */
+  .toolbar {
+    padding: 14px 20px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    background: var(--white);
+    border-bottom: 1px solid var(--gray-200);
+    flex-shrink: 0;
+  }
+
+  .funnel-select {
+    display: flex; align-items: center; gap: 6px;
+    font-family: 'Syne', sans-serif;
+    font-size: 15px; font-weight: 700;
+    cursor: pointer;
+    padding: 5px 10px;
+    border-radius: var(--radius-sm);
+    transition: background .15s;
+  }
+  .funnel-select:hover { background: var(--gray-100); }
+  .funnel-select svg { color: #aaa; }
+
+  .results-badge {
+    font-size: 12px;
+    color: #888;
+    padding: 3px 10px;
+    background: var(--gray-100);
+    border-radius: 20px;
+  }
+
+  .toolbar-right { margin-left: auto; display: flex; align-items: center; gap: 8px; }
+
+  .btn-primary {
+    height: 34px;
+    padding: 0 14px;
+    background: var(--yellow);
+    color: var(--black);
+    border: none;
+    border-radius: var(--radius-sm);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    display: flex; align-items: center; gap: 6px;
+    transition: background .15s, transform .1s;
+  }
+  .btn-primary:hover { background: var(--yellow-dark); transform: translateY(-1px); }
+  .btn-primary:active { transform: translateY(0); }
+
+  .btn-icon {
+    width: 34px; height: 34px;
+    border: 1px solid var(--gray-200);
+    border-radius: var(--radius-sm);
+    background: var(--white);
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer;
+    color: #888;
+    transition: all .15s;
+  }
+  .btn-icon:hover { background: var(--gray-100); color: var(--black); }
+  .btn-icon.active { background: var(--yellow-light); border-color: var(--yellow); color: var(--yellow-dark); }
+
+  /* ── KANBAN ── */
+  .kanban-wrap {
+    flex: 1;
+    overflow-x: auto;
+    overflow-y: hidden;
+    padding: 16px 20px;
+    display: flex;
+    gap: 14px;
+  }
+
+  .kanban-wrap::-webkit-scrollbar { height: 6px; }
+  .kanban-wrap::-webkit-scrollbar-track { background: transparent; }
+  .kanban-wrap::-webkit-scrollbar-thumb { background: var(--gray-200); border-radius: 3px; }
+
+  .column {
+    width: 260px;
+    min-width: 260px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .col-header {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 0 2px 8px;
+    border-bottom: 3px solid var(--gray-200);
+  }
+  .col-header.active-col { border-bottom-color: var(--yellow); }
+
+  .col-title-row {
+    display: flex; align-items: center; gap: 6px;
+    font-family: 'Syne', sans-serif;
+    font-size: 13px; font-weight: 700;
+  }
+  .col-arrow { color: #ccc; font-size: 11px; }
+
+  .col-meta { font-size: 11px; color: #999; }
+  .col-meta strong { color: #555; }
+
+  .col-cards {
+    flex: 1;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding-right: 2px;
+  }
+  .col-cards::-webkit-scrollbar { width: 3px; }
+  .col-cards::-webkit-scrollbar-thumb { background: var(--gray-200); border-radius: 2px; }
+
+  /* ── CARD ── */
+  .card {
+    background: var(--white);
+    border: 1px solid var(--gray-200);
+    border-radius: var(--radius);
+    padding: 12px;
+    cursor: grab;
+    transition: box-shadow .15s, transform .15s;
+    position: relative;
+  }
+  .card:hover { box-shadow: var(--shadow-md); transform: translateY(-1px); }
+  .card.dragging { opacity: .5; box-shadow: var(--shadow-lg); }
+  .card.drag-over { border: 2px dashed var(--yellow); background: var(--yellow-light); }
+
+  .card-top {
+    display: flex; align-items: flex-start; justify-content: space-between; gap: 8px;
+    margin-bottom: 4px;
+  }
+
+  .card-name {
+    font-size: 13px; font-weight: 600;
+    line-height: 1.3;
+    flex: 1;
+  }
+
+  .card-avatar {
+    width: 26px; height: 26px;
+    background: var(--yellow);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 11px;
+    flex-shrink: 0;
+  }
+
+  .card-value {
+    font-size: 13px; font-weight: 600; color: var(--black);
+    margin-bottom: 3px;
+  }
+
+  .card-meta {
+    font-size: 11px; color: #aaa;
+    margin-bottom: 8px;
+  }
+  .card-meta span + span::before { content: ' · '; }
+
+  .card-tag {
+    display: inline-flex; align-items: center; gap: 3px;
+    font-size: 10px; font-weight: 600;
+    padding: 2px 7px;
+    border-radius: 20px;
+    margin-bottom: 8px;
+  }
+  .card-tag.visita { background: #e0f2fe; color: #0369a1; }
+  .card-tag.proposta { background: #fef9c3; color: #854d0e; }
+
+  .card-tasks {
+    display: flex; align-items: center; gap: 6px;
+  }
+
+  .task-chip {
+    display: flex; align-items: center; gap: 3px;
+    font-size: 10px; font-weight: 600;
+    padding: 2px 6px;
+    border-radius: 4px;
+  }
+  .task-chip.pending { background: #fef3c7; color: #92400e; border: 1px solid #fde68a; }
+  .task-chip.done { background: #dcfce7; color: #166534; border: 1px solid #bbf7d0; }
+  .task-chip.overdue { background: #fee2e2; color: #991b1b; border: 1px solid #fecaca; }
+
+  .card-add {
+    width: 100%;
+    padding: 8px;
+    border: 1.5px dashed var(--gray-200);
+    border-radius: var(--radius);
+    background: transparent;
+    color: #bbb;
+    font-size: 12px;
+    cursor: pointer;
+    transition: all .15s;
+    display: flex; align-items: center; justify-content: center; gap: 4px;
+    font-family: inherit;
+  }
+  .card-add:hover { border-color: var(--yellow); color: var(--yellow-dark); background: var(--yellow-light); }
+
+  /* ── CONTACTS VIEW ── */
+  .contacts-wrap {
+    flex: 1;
+    overflow: auto;
+    padding: 20px;
+  }
+
+  .contacts-header {
+    display: flex; align-items: center; gap: 12px;
+    margin-bottom: 16px;
+  }
+
+  .search-input {
+    height: 34px;
+    border: 1px solid var(--gray-200);
+    border-radius: 8px;
+    padding: 0 12px 0 34px;
+    font-family: inherit;
+    font-size: 13px;
+    background: var(--white);
+    outline: none;
+    transition: border .15s;
+    width: 280px;
+  }
+  .search-input:focus { border-color: var(--yellow); }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    background: var(--white);
+    border-radius: var(--radius);
+    overflow: hidden;
+    box-shadow: var(--shadow-sm);
+  }
+
+  thead th {
+    padding: 10px 14px;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: .05em;
+    color: #999;
+    background: var(--gray-50);
+    border-bottom: 1px solid var(--gray-200);
+    text-align: left;
+  }
+
+  tbody tr {
+    border-bottom: 1px solid var(--gray-100);
+    transition: background .1s;
+  }
+  tbody tr:last-child { border-bottom: none; }
+  tbody tr:hover { background: var(--yellow-light); }
+
+  tbody td {
+    padding: 11px 14px;
+    font-size: 13px;
+    vertical-align: middle;
+  }
+
+  .contact-name-cell {
+    display: flex; align-items: center; gap: 10px;
+    font-weight: 600;
+  }
+
+  .mini-avatar {
+    width: 30px; height: 30px;
+    background: var(--yellow);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 11px; font-weight: 700;
+    flex-shrink: 0;
+  }
+
+  .stage-badge {
+    font-size: 11px;
+    padding: 2px 8px;
+    border-radius: 20px;
+    font-weight: 600;
+  }
+
+  .action-btn {
+    padding: 4px 10px;
+    border: 1px solid var(--gray-200);
+    border-radius: 6px;
+    background: var(--white);
+    font-size: 11px;
+    cursor: pointer;
+    font-family: inherit;
+    transition: all .15s;
+    color: #555;
+    margin-right: 4px;
+  }
+  .action-btn:hover { background: var(--yellow-light); border-color: var(--yellow); color: var(--black); }
+
+  /* ── MODAL ── */
+  .modal-overlay {
+    display: none;
+    position: fixed; inset: 0;
+    background: rgba(0,0,0,.4);
+    z-index: 1000;
+    align-items: center;
+    justify-content: center;
+    animation: fadeIn .15s;
+  }
+  .modal-overlay.open { display: flex; }
+
+  @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+  .modal {
+    background: var(--white);
+    border-radius: 14px;
+    width: 480px;
+    max-width: 95vw;
+    max-height: 90vh;
+    overflow-y: auto;
+    box-shadow: var(--shadow-lg);
+    animation: slideUp .2s;
+  }
+  @keyframes slideUp { from { transform: translateY(20px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+
+  .modal-header {
+    padding: 20px 24px 16px;
+    border-bottom: 1px solid var(--gray-100);
+    display: flex; align-items: center; justify-content: space-between;
+  }
+
+  .modal-header h2 {
+    font-family: 'Syne', sans-serif;
+    font-size: 17px; font-weight: 800;
+  }
+
+  .modal-close {
+    width: 30px; height: 30px;
+    border-radius: 8px;
+    border: none; background: var(--gray-100);
+    cursor: pointer;
+    font-size: 16px; color: #666;
+    display: flex; align-items: center; justify-content: center;
+    transition: background .15s;
+  }
+  .modal-close:hover { background: var(--gray-200); }
+
+  .modal-body { padding: 20px 24px; display: flex; flex-direction: column; gap: 14px; }
+  .modal-footer { padding: 16px 24px; border-top: 1px solid var(--gray-100); display: flex; justify-content: flex-end; gap: 8px; }
+
+  .form-group { display: flex; flex-direction: column; gap: 5px; }
+  .form-group label { font-size: 12px; font-weight: 600; color: #555; }
+
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+  .form-control {
+    height: 36px;
+    border: 1px solid var(--gray-200);
+    border-radius: var(--radius-sm);
+    padding: 0 10px;
+    font-family: inherit;
+    font-size: 13px;
+    color: var(--black);
+    background: var(--white);
+    outline: none;
+    transition: border .15s;
+  }
+  .form-control:focus { border-color: var(--yellow); box-shadow: 0 0 0 3px rgba(245,197,24,.15); }
+
+  select.form-control { cursor: pointer; }
+
+  .btn-secondary {
+    height: 34px;
+    padding: 0 14px;
+    border: 1px solid var(--gray-200);
+    border-radius: var(--radius-sm);
+    background: var(--white);
+    font-family: inherit;
+    font-size: 13px;
+    color: #555;
+    cursor: pointer;
+    transition: background .15s;
+  }
+  .btn-secondary:hover { background: var(--gray-100); }
+
+  /* ── TOAST ── */
+  .toast {
+    position: fixed;
+    bottom: 24px; right: 24px;
+    background: var(--black);
+    color: var(--white);
+    padding: 10px 18px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 500;
+    display: none;
+    z-index: 9999;
+    animation: slideUp .2s;
+    gap: 8px;
+    align-items: center;
+    max-width: 320px;
+  }
+  .toast.show { display: flex; }
+  .toast.success::before { content: '✓'; background: var(--green); color: white; width: 18px; height: 18px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 10px; flex-shrink: 0; }
+  .toast.error::before { content: '✕'; background: var(--red); color: white; width: 18px; height: 18px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 10px; flex-shrink: 0; }
+
+  /* ── SUPABASE CONFIG ── */
+  .supabase-banner {
+    background: linear-gradient(135deg, #1a1a2e, #16213e);
+    color: white;
+    padding: 20px 24px;
+    border-radius: var(--radius);
+    margin: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .supabase-banner h3 { font-family: 'Syne', sans-serif; font-size: 15px; font-weight: 800; }
+  .supabase-banner p { font-size: 12px; color: #aaa; line-height: 1.5; }
+  .config-row { display: flex; gap: 10px; }
+  .config-input {
+    flex: 1;
+    height: 34px;
+    border: 1px solid rgba(255,255,255,.15);
+    border-radius: 6px;
+    padding: 0 10px;
+    background: rgba(255,255,255,.07);
+    color: white;
+    font-family: inherit;
+    font-size: 12px;
+    outline: none;
+    transition: border .15s;
+  }
+  .config-input:focus { border-color: var(--yellow); }
+  .config-input::placeholder { color: rgba(255,255,255,.3); }
+  .btn-connect {
+    height: 34px;
+    padding: 0 16px;
+    background: var(--yellow);
+    border: none;
+    border-radius: 6px;
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--black);
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background .15s;
+  }
+  .btn-connect:hover { background: var(--yellow-dark); }
+
+  .status-dot {
+    display: inline-block;
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: #555;
+    margin-right: 6px;
+  }
+  .status-dot.ok { background: var(--green); box-shadow: 0 0 6px rgba(34,197,94,.5); }
+  .status-dot.err { background: var(--red); }
+
+  .empty-col {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    color: #ccc;
+    font-size: 12px;
+    padding: 24px 0;
+  }
+  .empty-col svg { color: #ddd; }
+
+  .loading-spinner {
+    width: 18px; height: 18px;
+    border: 2px solid var(--gray-200);
+    border-top-color: var(--yellow);
+    border-radius: 50%;
+    animation: spin .6s linear infinite;
+    display: inline-block;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* View toggles */
+  .view-kanban { display: flex; }
+  .view-contacts { display: none; }
+  .view-config { display: none; }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header>
+  <div class="logo-wrap">
+    <div class="logo-icon">🦉</div>
+    <div class="logo-text">
+      <strong>OWL</strong>
+      <span>Pipeline de Vendas</span>
+    </div>
+  </div>
+
+  <div class="header-search">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+    <input type="text" id="globalSearch" placeholder="Pesquisar contatos, negócios…" oninput="onGlobalSearch(this.value)">
+  </div>
+
+  <div class="header-spacer"></div>
+
+  <button class="notif-btn" title="Notificações">
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+    <div class="notif-dot"></div>
+  </button>
+
+  <div class="user-pill">
+    <div class="user-avatar">F</div>
+    <div class="user-info">
+      <strong id="userName">Meu CRM</strong>
+      <span id="userEmail">configurar →</span>
+    </div>
+  </div>
+</header>
+
+<!-- BODY -->
+<div class="app-body">
+
+  <!-- SIDEBAR -->
+  <aside>
+    <button class="nav-btn active" onclick="switchView('kanban')" title="Pipeline">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="18" rx="1"/><rect x="14" y="3" width="7" height="11" rx="1"/></svg>
+    </button>
+    <button class="nav-btn" onclick="switchView('contacts')" title="Contatos">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+    </button>
+    <button class="nav-btn" onclick="switchView('config')" title="Configurar Supabase">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg>
+    </button>
+
+    <div class="sidebar-bot">
+      <button class="nav-btn" title="Coruja">🦉</button>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <main>
+    <!-- TABS -->
+    <div class="tabs-bar">
+      <div class="tab active" onclick="setTab(this,'pipeline')">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="18" rx="1"/><rect x="14" y="3" width="7" height="11" rx="1"/></svg>
+        Pipeline
+      </div>
+      <div class="tab" onclick="setTab(this,'atividades')">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+        Atividades
+      </div>
+      <div class="tab" onclick="setTab(this,'funil')">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>
+        Funil
+      </div>
+      <div class="tab" onclick="setTab(this,'contatos')">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
+        Contatos
+      </div>
+    </div>
+
+    <!-- CONTENT -->
+    <div class="content">
+
+      <!-- KANBAN VIEW -->
+      <div class="view-kanban" style="flex-direction:column;flex:1;overflow:hidden;">
+
+        <!-- TOOLBAR -->
+        <div class="toolbar">
+          <div class="funnel-select">
+            Funil Padrão
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg>
+          </div>
+          <span class="results-badge" id="resultsCount">0 negócios</span>
+
+          <div class="toolbar-right">
+            <button class="btn-primary" onclick="openNewDeal()">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+              Novo negócio
+            </button>
+            <button class="btn-icon active" title="Kanban">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="18" rx="1"/><rect x="14" y="3" width="7" height="11" rx="1"/></svg>
+            </button>
+            <button class="btn-icon" title="Lista" onclick="switchView('contacts')">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- KANBAN BOARD -->
+        <div class="kanban-wrap" id="kanbanBoard"></div>
+      </div>
+
+      <!-- CONTACTS VIEW -->
+      <div class="view-contacts">
+        <div class="contacts-wrap">
+          <div class="contacts-header">
+            <div style="position:relative">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="position:absolute;left:10px;top:50%;transform:translateY(-50%);color:#aaa"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+              <input type="text" class="search-input" placeholder="Buscar negócios…" oninput="filterContacts(this.value)">
+            </div>
+            <button class="btn-primary" onclick="openNewDeal()">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+              Novo negócio
+            </button>
+            <div style="margin-left:auto;font-size:12px;color:#888" id="contactCount"></div>
+          </div>
+          <table>
+            <thead>
+              <tr>
+                <th>Nome / Empreendimento</th>
+                <th>Valor</th>
+                <th>Fase</th>
+                <th>Data</th>
+                <th>Dias</th>
+                <th>Ações</th>
+              </tr>
+            </thead>
+            <tbody id="contactsTable"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- CONFIG VIEW -->
+      <div class="view-config">
+        <div class="supabase-banner">
+          <h3>🔌 Conectar ao Supabase</h3>
+          <p>Configure seu banco de dados Supabase para salvar os dados com segurança. Crie uma conta grátis em <strong>supabase.com</strong>, crie um projeto e copie a URL e a chave anon abaixo.</p>
+          <div class="config-row">
+            <input class="config-input" id="sbUrl" type="text" placeholder="https://xxxx.supabase.co" oninput="saveCreds()">
+            <input class="config-input" id="sbKey" type="password" placeholder="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9…" oninput="saveCreds()">
+            <button class="btn-connect" onclick="connectSupabase()">Conectar</button>
+          </div>
+          <div style="font-size:12px;color:#aaa;display:flex;align-items:center">
+            <span class="status-dot" id="sbStatus"></span>
+            <span id="sbStatusText">Não configurado — dados salvos localmente por enquanto.</span>
+          </div>
+          <div style="margin-top:4px">
+            <p>SQL para criar a tabela no Supabase (copie e execute no SQL Editor):</p>
+            <pre style="background:rgba(255,255,255,.07);padding:10px;border-radius:6px;font-size:11px;overflow-x:auto;margin-top:6px;color:#ccc;line-height:1.6">CREATE TABLE deals (
+  id uuid DEFAULT gen_random_uuid() PRIMARY KEY,
+  name text NOT NULL,
+  value numeric DEFAULT 0,
+  stage text DEFAULT 'Base',
+  date text,
+  days integer DEFAULT 0,
+  tag text,
+  created_at timestamptz DEFAULT now()
+);</pre>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </main>
+</div>
+
+<!-- MODAL: NOVO NEGÓCIO -->
+<div class="modal-overlay" id="dealModal">
+  <div class="modal">
+    <div class="modal-header">
+      <h2 id="modalTitle">Novo Negócio</h2>
+      <button class="modal-close" onclick="closeModal()">✕</button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="dealId">
+      <div class="form-row">
+        <div class="form-group">
+          <label>Nome do cliente *</label>
+          <input class="form-control" id="fName" placeholder="Ex: João Silva" required>
+        </div>
+        <div class="form-group">
+          <label>Empreendimento</label>
+          <input class="form-control" id="fEmp" placeholder="Ex: Alphaville">
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Valor (R$)</label>
+          <input class="form-control" id="fValue" type="text" placeholder="1.000.000,00" oninput="maskCurrency(this)">
+        </div>
+        <div class="form-group">
+          <label>Fase</label>
+          <select class="form-control" id="fStage">
+            <option>Base</option>
+            <option>Qualificação</option>
+            <option>Visita Agendada</option>
+            <option>Visita Realizada</option>
+            <option>Proposta / Negociação</option>
+            <option>Fechamento / Assinatura</option>
+            <option>Perdido</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Tag</label>
+          <select class="form-control" id="fTag">
+            <option value="">Nenhuma</option>
+            <option value="visita">Visita</option>
+            <option value="proposta">Proposta</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Data</label>
+          <input class="form-control" id="fDate" type="date">
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-secondary" onclick="closeModal()">Cancelar</button>
+      <button class="btn-primary" onclick="saveDeal()">
+        <span id="saveBtnText">Salvar negócio</span>
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script>
+// ── STATE ──────────────────────────────────────────────────────────────────
+const STAGES = [
+  'Base',
+  'Qualificação',
+  'Visita Agendada',
+  'Visita Realizada',
+  'Proposta / Negociação',
+  'Fechamento / Assinatura',
+  'Perdido'
+];
+
+const STAGE_COLORS = {
+  'Base': '#94a3b8',
+  'Qualificação': '#8B5E3C',
+  'Visita Agendada': '#3b82f6',
+  'Visita Realizada': '#8b5cf6',
+  'Proposta / Negociação': '#f97316',
+  'Fechamento / Assinatura': '#22c55e',
+  'Perdido': '#ef4444'
+};
+
+let deals = [];
+let editingId = null;
+let supabaseUrl = '';
+let supabaseKey = '';
+let supabaseConnected = false;
+
+// ── INIT ───────────────────────────────────────────────────────────────────
+window.addEventListener('DOMContentLoaded', () => {
+  loadCreds();
+  loadDeals();
+  setToday();
+});
+
+function setToday() {
+  const d = new Date().toISOString().split('T')[0];
+  document.getElementById('fDate').value = d;
+}
+
+// ── CREDENTIALS ────────────────────────────────────────────────────────────
+function saveCreds() {
+  supabaseUrl = document.getElementById('sbUrl').value.trim();
+  supabaseKey = document.getElementById('sbKey').value.trim();
+  localStorage.setItem('sb_url', supabaseUrl);
+  localStorage.setItem('sb_key', supabaseKey);
+}
+
+function loadCreds() {
+  supabaseUrl = localStorage.getItem('sb_url') || '';
+  supabaseKey = localStorage.getItem('sb_key') || '';
+  if (supabaseUrl) document.getElementById('sbUrl').value = supabaseUrl;
+  if (supabaseKey) document.getElementById('sbKey').value = supabaseKey;
+  if (supabaseUrl && supabaseKey) connectSupabase();
+}
+
+async function connectSupabase() {
+  saveCreds();
+  if (!supabaseUrl || !supabaseKey) {
+    showToast('Preencha URL e chave do Supabase.', 'error'); return;
+  }
+  const dot = document.getElementById('sbStatus');
+  const txt = document.getElementById('sbStatusText');
+  dot.className = 'status-dot';
+  txt.textContent = 'Conectando…';
+  try {
+    const r = await fetch(`${supabaseUrl}/rest/v1/deals?select=id&limit=1`, {
+      headers: { apikey: supabaseKey, Authorization: `Bearer ${supabaseKey}` }
+    });
+    if (!r.ok) throw new Error(r.status);
+    supabaseConnected = true;
+    dot.className = 'status-dot ok';
+    txt.textContent = 'Conectado! Dados sincronizados com Supabase.';
+    showToast('Supabase conectado com sucesso!', 'success');
+    await loadDeals();
+  } catch(e) {
+    supabaseConnected = false;
+    dot.className = 'status-dot err';
+    txt.textContent = 'Erro ao conectar. Verifique URL e chave.';
+    showToast('Erro ao conectar ao Supabase.', 'error');
+  }
+}
+
+// ── SUPABASE REQUESTS ──────────────────────────────────────────────────────
+async function sbFetch(path, options = {}) {
+  const res = await fetch(`${supabaseUrl}/rest/v1/${path}`, {
+    ...options,
+    headers: {
+      'Content-Type': 'application/json',
+      apikey: supabaseKey,
+      Authorization: `Bearer ${supabaseKey}`,
+      Prefer: 'return=representation',
+      ...(options.headers || {})
+    }
+  });
+  if (!res.ok) {
+    const err = await res.text();
+    throw new Error(err);
+  }
+  const text = await res.text();
+  return text ? JSON.parse(text) : [];
+}
+
+// ── LOAD DEALS ─────────────────────────────────────────────────────────────
+async function loadDeals() {
+  if (supabaseConnected) {
+    try {
+      deals = await sbFetch('deals?order=created_at.desc');
+    } catch(e) {
+      console.error(e);
+      deals = getLocalDeals();
+    }
+  } else {
+    deals = getLocalDeals();
+  }
+  renderAll();
+}
+
+function getLocalDeals() {
+  try { return JSON.parse(localStorage.getItem('crm_deals') || '[]'); } catch { return []; }
+}
+
+function saveLocalDeals() {
+  localStorage.setItem('crm_deals', JSON.stringify(deals));
+}
+
+// ── RENDER ─────────────────────────────────────────────────────────────────
+function renderAll() {
+  renderKanban();
+  renderContacts();
+  updateResultsCount();
+}
+
+function updateResultsCount() {
+  document.getElementById('resultsCount').textContent = `Meus negócios: ${deals.length} resultado${deals.length !== 1 ? 's' : ''}`;
+}
+
+function formatBRL(v) {
+  const n = parseFloat(String(v).replace(/\./g,'').replace(',','.')) || 0;
+  return n.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+}
+
+function parseBRL(s) {
+  return parseFloat(String(s).replace(/[^\d,]/g,'').replace(',','.')) || 0;
+}
+
+function daysAgo(dateStr) {
+  if (!dateStr) return 0;
+  const d = new Date(dateStr);
+  const now = new Date();
+  return Math.max(0, Math.floor((now - d) / 86400000));
+}
+
+function fmtDate(dateStr) {
+  if (!dateStr) return '—';
+  const d = new Date(dateStr + 'T12:00:00');
+  return d.toLocaleDateString('pt-BR', { day:'2-digit', month:'short' });
+}
+
+function initials(name) {
+  return (name || '?').split(' ').map(w=>w[0]).slice(0,2).join('').toUpperCase();
+}
+
+function stageColor(s) { return STAGE_COLORS[s] || '#ccc'; }
+
+// ── KANBAN ─────────────────────────────────────────────────────────────────
+function renderKanban(filterText = '') {
+  const board = document.getElementById('kanbanBoard');
+  board.innerHTML = '';
+  const q = filterText.toLowerCase();
+
+  STAGES.forEach(stage => {
+    const stageDeals = deals.filter(d =>
+      d.stage === stage &&
+      (!q || d.name.toLowerCase().includes(q) || (d.emp||'').toLowerCase().includes(q))
+    );
+
+    const total = stageDeals.reduce((s, d) => s + parseBRL(d.value), 0);
+    const col = document.createElement('div');
+    col.className = 'column';
+    col.dataset.stage = stage;
+
+    const isActive = stageDeals.length > 0;
+    col.innerHTML = `
+      <div class="col-header ${isActive ? 'active-col' : ''}" style="border-bottom-color:${stageColor(stage)}">
+        <div class="col-title-row">
+          <span style="width:8px;height:8px;border-radius:50%;background:${stageColor(stage)};display:inline-block;flex-shrink:0"></span>
+          ${stage} <span class="col-arrow">›</span>
+        </div>
+        <div class="col-meta">
+          <strong>${stageDeals.length}</strong> negócio${stageDeals.length !== 1 ? 's' : ''} ·
+          <strong>${total.toLocaleString('pt-BR', {style:'currency',currency:'BRL'})}</strong>
+        </div>
+      </div>
+      <div class="col-cards" id="col-${stage.replace(/\s+/g,'-').replace(/\//g,'-')}"
+        ondragover="event.preventDefault()" ondrop="dropCard(event,'${stage}')">
+        ${stageDeals.length === 0 ? `<div class="empty-col"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 12h6M12 9v6"/></svg><span>Nenhum negócio</span></div>` : stageDeals.map(d => cardHTML(d)).join('')}
+        <button class="card-add" onclick="openNewDeal('${stage}')">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          Adicionar negócio
+        </button>
+      </div>
+    `;
+    board.appendChild(col);
+  });
+}
+
+function cardHTML(d) {
+  const days = daysAgo(d.date);
+  return `
+    <div class="card" id="card-${d.id}" draggable="true"
+      ondragstart="dragStart(event,'${d.id}')"
+      ondragend="dragEnd(event)">
+      <div class="card-top">
+        <div class="card-name">${d.name}${d.emp ? ` <span style="color:#aaa;font-weight:400">[${d.emp}]</span>` : ''}</div>
+        <div class="card-avatar">${initials(d.name)}</div>
+      </div>
+      <div class="card-value">${formatBRL(d.value)}</div>
+      <div class="card-meta">
+        <span>${fmtDate(d.date)}</span>
+        <span>${days} dia${days !== 1 ? 's' : ''}</span>
+      </div>
+      ${d.tag ? `<div><span class="card-tag ${d.tag}">📍 ${d.tag.charAt(0).toUpperCase()+d.tag.slice(1)}</span></div>` : ''}
+      <div class="card-tasks">
+        <span class="task-chip pending">□ 0</span>
+        <span class="task-chip done">✓ 1</span>
+        <span class="task-chip overdue">✕ 1</span>
+        <span style="margin-left:auto;cursor:pointer;color:#bbb;font-size:16px" onclick="openEditDeal('${d.id}')" title="Editar">✎</span>
+        <span style="cursor:pointer;color:#ffb3b3;font-size:14px;margin-left:6px" onclick="deleteDeal('${d.id}')" title="Excluir">🗑</span>
+      </div>
+    </div>`;
+}
+
+// ── DRAG & DROP ────────────────────────────────────────────────────────────
+let draggingId = null;
+
+function dragStart(e, id) {
+  draggingId = id;
+  document.getElementById('card-'+id)?.classList.add('dragging');
+  e.dataTransfer.effectAllowed = 'move';
+}
+
+function dragEnd(e) {
+  if (draggingId) document.getElementById('card-'+draggingId)?.classList.remove('dragging');
+  draggingId = null;
+}
+
+async function dropCard(e, stage) {
+  e.preventDefault();
+  if (!draggingId) return;
+  const deal = deals.find(d => d.id === draggingId);
+  if (!deal || deal.stage === stage) return;
+  deal.stage = stage;
+  if (supabaseConnected) {
+    try {
+      await sbFetch(`deals?id=eq.${deal.id}`, { method: 'PATCH', body: JSON.stringify({ stage }) });
+    } catch(err) { console.error(err); }
+  }
+  saveLocalDeals();
+  renderAll();
+  showToast(`Movido para "${stage}"`, 'success');
+}
+
+// ── CONTACTS TABLE ─────────────────────────────────────────────────────────
+function renderContacts(filterText = '') {
+  const tbody = document.getElementById('contactsTable');
+  const q = filterText.toLowerCase();
+  const filtered = deals.filter(d =>
+    !q || d.name.toLowerCase().includes(q) || (d.emp||'').toLowerCase().includes(q)
+  );
+  document.getElementById('contactCount').textContent = `${filtered.length} negócio${filtered.length !== 1 ? 's' : ''}`;
+  tbody.innerHTML = filtered.length === 0 ?
+    `<tr><td colspan="6" style="text-align:center;color:#aaa;padding:32px">Nenhum negócio encontrado.</td></tr>` :
+    filtered.map(d => `
+      <tr>
+        <td><div class="contact-name-cell">
+          <div class="mini-avatar" style="background:${stageColor(d.stage)}22;color:${stageColor(d.stage)}">${initials(d.name)}</div>
+          <div><div>${d.name}</div>${d.emp ? `<div style="font-size:11px;color:#aaa">${d.emp}</div>` : ''}</div>
+        </div></td>
+        <td style="font-weight:600">${formatBRL(d.value)}</td>
+        <td><span class="stage-badge" style="background:${stageColor(d.stage)}22;color:${stageColor(d.stage)}">${d.stage}</span></td>
+        <td>${fmtDate(d.date)}</td>
+        <td>${daysAgo(d.date)} dias</td>
+        <td>
+          <button class="action-btn" onclick="openEditDeal('${d.id}')">Editar</button>
+          <button class="action-btn" onclick="deleteDeal('${d.id}')" style="color:#ef4444">Excluir</button>
+        </td>
+      </tr>`).join('');
+}
+
+function filterContacts(v) { renderContacts(v); }
+function onGlobalSearch(v) { renderKanban(v); renderContacts(v); }
+
+// ── MODAL ──────────────────────────────────────────────────────────────────
+function openNewDeal(stage = 'Qualificação') {
+  editingId = null;
+  document.getElementById('modalTitle').textContent = 'Novo Negócio';
+  document.getElementById('saveBtnText').textContent = 'Salvar negócio';
+  document.getElementById('fName').value = '';
+  document.getElementById('fEmp').value = '';
+  document.getElementById('fValue').value = '';
+  document.getElementById('fStage').value = stage;
+  document.getElementById('fTag').value = '';
+  setToday();
+  document.getElementById('dealModal').classList.add('open');
+  setTimeout(() => document.getElementById('fName').focus(), 100);
+}
+
+function openEditDeal(id) {
+  const d = deals.find(x => x.id === id);
+  if (!d) return;
+  editingId = id;
+  document.getElementById('modalTitle').textContent = 'Editar Negócio';
+  document.getElementById('saveBtnText').textContent = 'Atualizar';
+  document.getElementById('fName').value = d.name || '';
+  document.getElementById('fEmp').value = d.emp || '';
+  document.getElementById('fValue').value = d.value || '';
+  document.getElementById('fStage').value = d.stage || 'Base';
+  document.getElementById('fTag').value = d.tag || '';
+  document.getElementById('fDate').value = d.date || '';
+  document.getElementById('dealModal').classList.add('open');
+}
+
+function closeModal() {
+  document.getElementById('dealModal').classList.remove('open');
+}
+
+document.getElementById('dealModal').addEventListener('click', e => {
+  if (e.target === e.currentTarget) closeModal();
+});
+
+async function saveDeal() {
+  const name = document.getElementById('fName').value.trim();
+  if (!name) { showToast('Informe o nome do cliente.', 'error'); return; }
+
+  const payload = {
+    name,
+    emp: document.getElementById('fEmp').value.trim(),
+    value: document.getElementById('fValue').value,
+    stage: document.getElementById('fStage').value,
+    tag: document.getElementById('fTag').value,
+    date: document.getElementById('fDate').value
+  };
+
+  const btn = document.querySelector('#dealModal .btn-primary');
+  btn.disabled = true;
+  btn.innerHTML = '<span class="loading-spinner"></span>';
+
+  try {
+    if (editingId) {
+      const idx = deals.findIndex(d => d.id === editingId);
+      if (idx > -1) deals[idx] = { ...deals[idx], ...payload };
+      if (supabaseConnected) {
+        await sbFetch(`deals?id=eq.${editingId}`, { method: 'PATCH', body: JSON.stringify(payload) });
+      }
+      showToast('Negócio atualizado!', 'success');
+    } else {
+      const newDeal = { id: crypto.randomUUID(), ...payload, created_at: new Date().toISOString() };
+      if (supabaseConnected) {
+        const res = await sbFetch('deals', { method: 'POST', body: JSON.stringify(newDeal) });
+        if (res[0]) newDeal.id = res[0].id;
+      }
+      deals.unshift(newDeal);
+      showToast('Negócio criado!', 'success');
+    }
+  } catch(e) {
+    console.error(e);
+    showToast('Erro ao salvar. Verifique o Supabase.', 'error');
+  }
+
+  saveLocalDeals();
+  renderAll();
+  closeModal();
+  btn.disabled = false;
+  btn.innerHTML = '<span id="saveBtnText">Salvar negócio</span>';
+}
+
+async function deleteDeal(id) {
+  if (!confirm('Excluir este negócio?')) return;
+  deals = deals.filter(d => d.id !== id);
+  if (supabaseConnected) {
+    try { await sbFetch(`deals?id=eq.${id}`, { method: 'DELETE' }); } catch(e) { console.error(e); }
+  }
+  saveLocalDeals();
+  renderAll();
+  showToast('Negócio excluído.', 'success');
+}
+
+// ── VIEWS ──────────────────────────────────────────────────────────────────
+function switchView(v) {
+  document.querySelectorAll('.view-kanban,.view-contacts,.view-config').forEach(el => {
+    el.style.display = 'none';
+    el.style.flex = '';
+  });
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+
+  const map = { kanban: 0, contacts: 1, config: 2 };
+  document.querySelectorAll('.nav-btn')[map[v]]?.classList.add('active');
+
+  if (v === 'kanban') {
+    const el = document.querySelector('.view-kanban');
+    el.style.display = 'flex'; el.style.flex = '1';
+  } else if (v === 'contacts') {
+    document.querySelector('.view-contacts').style.display = 'block';
+    renderContacts();
+  } else {
+    document.querySelector('.view-config').style.display = 'block';
+  }
+}
+
+function setTab(el, tab) {
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+  if (tab === 'contatos') switchView('contacts');
+  else if (tab === 'pipeline') switchView('kanban');
+}
+
+// ── UTILS ──────────────────────────────────────────────────────────────────
+function maskCurrency(input) {
+  let v = input.value.replace(/\D/g, '');
+  if (!v) { input.value = ''; return; }
+  v = (parseInt(v) / 100).toFixed(2);
+  input.value = parseFloat(v).toLocaleString('pt-BR', { minimumFractionDigits: 2 });
+}
+
+function showToast(msg, type = 'success') {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = `toast ${type} show`;
+  clearTimeout(t._timer);
+  t._timer = setTimeout(() => t.classList.remove('show'), 3000);
+}
+
+// ── KEYBOARD ──────────────────────────────────────────────────────────────
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') closeModal();
+  if ((e.ctrlKey || e.metaKey) && e.key === 'n') { e.preventDefault(); openNewDeal(); }
+});
+</script>
+</body>
+</html>
