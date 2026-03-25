@@ -7,9 +7,9 @@
 <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
 <style>
   :root {
-    --yellow: #8B5E3C;
-    --yellow-dark: #6B4423;
-    --yellow-light: #F5EDE4;
+    --brown: #8B5E3C;
+    --brown-dark: #6B4423;
+    --brown-light: #F5EDE4;
     --black: #111111;
     --gray-900: #1a1a1a;
     --gray-800: #2d2d2d;
@@ -21,11 +21,12 @@
     --red: #ef4444;
     --blue: #3b82f6;
     --orange: #f97316;
+    --purple: #8b5cf6;
     --sidebar-w: 56px;
     --header-h: 58px;
     --shadow-sm: 0 1px 3px rgba(0,0,0,0.08);
     --shadow-md: 0 4px 12px rgba(0,0,0,0.10);
-    --shadow-lg: 0 8px 24px rgba(0,0,0,0.13);
+    --shadow-lg: 0 8px 24px rgba(0,0,0,0.15);
     --radius: 10px;
     --radius-sm: 6px;
   }
@@ -42,668 +43,489 @@
     overflow: hidden;
   }
 
+  /* ── LOGIN SCREEN ── */
+  #loginScreen {
+    position: fixed; inset: 0;
+    background: linear-gradient(135deg, #2c1a0e 0%, #5a3520 50%, #8B5E3C 100%);
+    display: flex; align-items: center; justify-content: center;
+    z-index: 9000;
+  }
+  #loginScreen.hidden { display: none; }
+
+  .login-card {
+    background: white;
+    border-radius: 20px;
+    padding: 40px;
+    width: 380px;
+    max-width: 95vw;
+    box-shadow: 0 24px 64px rgba(0,0,0,.35);
+    animation: slideUp .3s;
+  }
+
+  .login-logo {
+    display: flex; align-items: center; gap: 12px;
+    margin-bottom: 28px;
+  }
+  .login-logo-icon { font-size: 38px; }
+  .login-logo-text strong {
+    font-family: 'Syne', sans-serif;
+    font-size: 26px; font-weight: 800;
+    display: block; line-height: 1;
+  }
+  .login-logo-text span { font-size: 11px; color: #888; text-transform: uppercase; letter-spacing: .08em; }
+
+  .login-tabs {
+    display: flex; gap: 0;
+    margin-bottom: 24px;
+    border: 1px solid var(--gray-200);
+    border-radius: 8px;
+    overflow: hidden;
+  }
+  .login-tab {
+    flex: 1; padding: 8px;
+    font-size: 13px; font-weight: 600;
+    text-align: center;
+    cursor: pointer;
+    background: transparent;
+    border: none;
+    font-family: inherit;
+    color: #888;
+    transition: all .15s;
+  }
+  .login-tab.active { background: var(--brown); color: white; }
+
+  .login-form { display: flex; flex-direction: column; gap: 12px; }
+
+  .login-input {
+    width: 100%; height: 42px;
+    border: 1.5px solid var(--gray-200);
+    border-radius: 8px;
+    padding: 0 14px;
+    font-family: inherit; font-size: 14px;
+    outline: none; transition: border .15s;
+  }
+  .login-input:focus { border-color: var(--brown); box-shadow: 0 0 0 3px rgba(139,94,60,.12); }
+
+  .login-btn {
+    height: 44px;
+    background: var(--brown);
+    color: white; border: none;
+    border-radius: 8px;
+    font-family: inherit; font-size: 14px; font-weight: 700;
+    cursor: pointer; transition: background .15s;
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+    margin-top: 4px;
+  }
+  .login-btn:hover { background: var(--brown-dark); }
+
+  .login-msg { font-size: 12px; color: #888; text-align: center; margin-top: 8px; }
+  .login-err { font-size: 12px; color: var(--red); text-align: center; min-height: 16px; }
+
   /* ── HEADER ── */
   header {
     height: var(--header-h);
     background: var(--white);
     border-bottom: 1px solid var(--gray-200);
-    display: flex;
-    align-items: center;
+    display: flex; align-items: center;
     padding: 0 20px 0 12px;
-    gap: 16px;
-    z-index: 100;
-    flex-shrink: 0;
+    gap: 16px; z-index: 100; flex-shrink: 0;
   }
 
-  .logo-wrap {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    min-width: 180px;
-  }
-
-  .logo-icon {
-    width: 36px; height: 36px;
-    background: transparent;
-    border-radius: 10px;
-    display: flex; align-items: center; justify-content: center;
-    font-size: 28px;
-    flex-shrink: 0;
-  }
-
+  .logo-wrap { display: flex; align-items: center; gap: 10px; min-width: 180px; }
+  .logo-icon { width: 36px; height: 36px; background: transparent; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 28px; flex-shrink: 0; }
   .logo-text { line-height: 1; }
   .logo-text strong { font-family: 'Syne', sans-serif; font-size: 15px; font-weight: 800; }
   .logo-text span { font-size: 10px; color: #888; text-transform: uppercase; letter-spacing: .05em; display: block; }
 
-  .header-search {
-    flex: 1;
-    max-width: 360px;
-    position: relative;
-  }
-
+  .header-search { flex: 1; max-width: 360px; position: relative; }
   .header-search input {
-    width: 100%;
-    height: 34px;
-    border: 1px solid var(--gray-200);
-    border-radius: 8px;
-    padding: 0 12px 0 34px;
-    font-family: inherit;
-    font-size: 13px;
-    background: var(--gray-50);
-    color: var(--black);
-    outline: none;
-    transition: border .15s;
+    width: 100%; height: 34px;
+    border: 1px solid var(--gray-200); border-radius: 8px;
+    padding: 0 12px 0 34px; font-family: inherit; font-size: 13px;
+    background: var(--gray-50); color: var(--black); outline: none; transition: border .15s;
   }
-  .header-search input:focus { border-color: var(--yellow); background: var(--white); }
+  .header-search input:focus { border-color: var(--brown); background: var(--white); }
   .header-search svg { position: absolute; left: 10px; top: 50%; transform: translateY(-50%); color: #aaa; }
-
   .header-spacer { flex: 1; }
 
   .notif-btn {
-    width: 34px; height: 34px;
-    border: 1px solid var(--gray-200);
-    border-radius: 8px;
-    background: var(--white);
-    display: flex; align-items: center; justify-content: center;
-    cursor: pointer;
-    position: relative;
-    transition: background .15s;
+    width: 34px; height: 34px; border: 1px solid var(--gray-200); border-radius: 8px;
+    background: var(--white); display: flex; align-items: center; justify-content: center;
+    cursor: pointer; position: relative; transition: background .15s;
   }
   .notif-btn:hover { background: var(--gray-100); }
-  .notif-dot {
-    position: absolute; top: 6px; right: 6px;
-    width: 7px; height: 7px;
-    background: var(--yellow);
-    border-radius: 50%;
-    border: 1.5px solid white;
-  }
+  .notif-dot { position: absolute; top: 6px; right: 6px; width: 7px; height: 7px; background: var(--brown); border-radius: 50%; border: 1.5px solid white; }
 
   .user-pill {
     display: flex; align-items: center; gap: 8px;
-    padding: 4px 10px 4px 4px;
-    border: 1px solid var(--gray-200);
-    border-radius: 20px;
-    cursor: pointer;
-    transition: background .15s;
-    font-size: 13px;
+    padding: 4px 10px 4px 4px; border: 1px solid var(--gray-200);
+    border-radius: 20px; cursor: pointer; transition: background .15s; font-size: 13px;
   }
   .user-pill:hover { background: var(--gray-100); }
-  .user-avatar {
-    width: 28px; height: 28px;
-    background: var(--yellow);
-    border-radius: 50%;
-    display: flex; align-items: center; justify-content: center;
-    font-size: 12px; font-weight: 700;
-  }
+  .user-avatar { width: 28px; height: 28px; background: var(--brown); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; color: white; }
   .user-info { line-height: 1.2; }
   .user-info strong { font-size: 12px; font-weight: 600; display: block; }
   .user-info span { font-size: 10px; color: #888; }
 
-  /* ── LAYOUT ── */
-  .app-body {
-    display: flex;
-    flex: 1;
-    overflow: hidden;
+  .logout-btn {
+    height: 30px; padding: 0 12px;
+    border: 1px solid var(--gray-200); border-radius: 6px;
+    background: white; font-family: inherit; font-size: 12px;
+    color: #888; cursor: pointer; transition: all .15s;
   }
+  .logout-btn:hover { background: #fee2e2; color: var(--red); border-color: #fecaca; }
+
+  /* ── LAYOUT ── */
+  .app-body { display: flex; flex: 1; overflow: hidden; }
 
   /* ── SIDEBAR ── */
   aside {
-    width: var(--sidebar-w);
-    background: var(--white);
+    width: var(--sidebar-w); background: var(--white);
     border-right: 1px solid var(--gray-200);
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    padding: 12px 0;
-    gap: 4px;
-    flex-shrink: 0;
+    display: flex; flex-direction: column; align-items: center;
+    padding: 12px 0; gap: 4px; flex-shrink: 0;
   }
-
   .nav-btn {
-    width: 38px; height: 38px;
-    border-radius: 10px;
+    width: 38px; height: 38px; border-radius: 10px;
     display: flex; align-items: center; justify-content: center;
-    cursor: pointer;
-    color: #aaa;
-    transition: all .15s;
-    border: none; background: transparent;
+    cursor: pointer; color: #aaa; transition: all .15s; border: none; background: transparent;
   }
   .nav-btn:hover { background: var(--gray-100); color: var(--black); }
-  .nav-btn.active { background: var(--yellow-light); color: var(--yellow-dark); }
-
-  .sidebar-bot {
-    margin-top: auto;
-  }
+  .nav-btn.active { background: var(--brown-light); color: var(--brown-dark); }
+  .sidebar-bot { margin-top: auto; }
 
   /* ── MAIN ── */
-  main {
-    flex: 1;
-    display: flex;
-    flex-direction: column;
-    overflow: hidden;
-  }
+  main { flex: 1; display: flex; flex-direction: column; overflow: hidden; }
 
   /* ── TABS ── */
   .tabs-bar {
-    background: var(--white);
-    border-bottom: 1px solid var(--gray-200);
-    display: flex;
-    align-items: center;
-    padding: 0 20px;
-    gap: 4px;
-    flex-shrink: 0;
+    background: var(--white); border-bottom: 1px solid var(--gray-200);
+    display: flex; align-items: center; padding: 0 20px; gap: 4px; flex-shrink: 0;
   }
-
   .tab {
-    padding: 14px 14px 12px;
-    font-size: 13px;
-    font-weight: 500;
-    color: #888;
-    cursor: pointer;
-    border-bottom: 2px solid transparent;
-    display: flex; align-items: center; gap: 6px;
-    transition: color .15s;
-    white-space: nowrap;
+    padding: 14px 14px 12px; font-size: 13px; font-weight: 500; color: #888;
+    cursor: pointer; border-bottom: 2px solid transparent;
+    display: flex; align-items: center; gap: 6px; transition: color .15s; white-space: nowrap;
   }
   .tab:hover { color: var(--black); }
-  .tab.active { color: var(--black); border-bottom-color: var(--yellow); font-weight: 600; }
+  .tab.active { color: var(--black); border-bottom-color: var(--brown); font-weight: 600; }
 
   /* ── CONTENT ── */
-  .content {
-    flex: 1;
-    overflow: hidden;
-    display: flex;
-    flex-direction: column;
-  }
+  .content { flex: 1; overflow: hidden; display: flex; flex-direction: column; }
 
   /* ── TOOLBAR ── */
   .toolbar {
-    padding: 14px 20px;
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    background: var(--white);
-    border-bottom: 1px solid var(--gray-200);
-    flex-shrink: 0;
+    padding: 14px 20px; display: flex; align-items: center; gap: 12px;
+    background: var(--white); border-bottom: 1px solid var(--gray-200); flex-shrink: 0;
   }
-
   .funnel-select {
     display: flex; align-items: center; gap: 6px;
-    font-family: 'Syne', sans-serif;
-    font-size: 15px; font-weight: 700;
-    cursor: pointer;
-    padding: 5px 10px;
-    border-radius: var(--radius-sm);
-    transition: background .15s;
+    font-family: 'Syne', sans-serif; font-size: 15px; font-weight: 700;
+    cursor: pointer; padding: 5px 10px; border-radius: var(--radius-sm); transition: background .15s;
   }
   .funnel-select:hover { background: var(--gray-100); }
-  .funnel-select svg { color: #aaa; }
-
-  .results-badge {
-    font-size: 12px;
-    color: #888;
-    padding: 3px 10px;
-    background: var(--gray-100);
-    border-radius: 20px;
-  }
-
+  .results-badge { font-size: 12px; color: #888; padding: 3px 10px; background: var(--gray-100); border-radius: 20px; }
   .toolbar-right { margin-left: auto; display: flex; align-items: center; gap: 8px; }
 
   .btn-primary {
-    height: 34px;
-    padding: 0 14px;
-    background: var(--yellow);
-    color: var(--black);
-    border: none;
-    border-radius: var(--radius-sm);
-    font-family: 'DM Sans', sans-serif;
-    font-size: 13px;
-    font-weight: 600;
-    cursor: pointer;
-    display: flex; align-items: center; gap: 6px;
-    transition: background .15s, transform .1s;
+    height: 34px; padding: 0 14px; background: var(--brown); color: white; border: none;
+    border-radius: var(--radius-sm); font-family: 'DM Sans', sans-serif; font-size: 13px; font-weight: 600;
+    cursor: pointer; display: flex; align-items: center; gap: 6px; transition: background .15s, transform .1s;
   }
-  .btn-primary:hover { background: var(--yellow-dark); transform: translateY(-1px); }
+  .btn-primary:hover { background: var(--brown-dark); transform: translateY(-1px); }
   .btn-primary:active { transform: translateY(0); }
 
   .btn-icon {
-    width: 34px; height: 34px;
-    border: 1px solid var(--gray-200);
-    border-radius: var(--radius-sm);
-    background: var(--white);
-    display: flex; align-items: center; justify-content: center;
-    cursor: pointer;
-    color: #888;
-    transition: all .15s;
+    width: 34px; height: 34px; border: 1px solid var(--gray-200); border-radius: var(--radius-sm);
+    background: var(--white); display: flex; align-items: center; justify-content: center;
+    cursor: pointer; color: #888; transition: all .15s;
   }
   .btn-icon:hover { background: var(--gray-100); color: var(--black); }
-  .btn-icon.active { background: var(--yellow-light); border-color: var(--yellow); color: var(--yellow-dark); }
+  .btn-icon.active { background: var(--brown-light); border-color: var(--brown); color: var(--brown-dark); }
 
   /* ── KANBAN ── */
   .kanban-wrap {
-    flex: 1;
-    overflow-x: auto;
-    overflow-y: hidden;
-    padding: 16px 20px;
-    display: flex;
-    gap: 14px;
+    flex: 1; overflow-x: auto; overflow-y: hidden;
+    padding: 16px 20px; display: flex; gap: 14px;
   }
-
   .kanban-wrap::-webkit-scrollbar { height: 6px; }
-  .kanban-wrap::-webkit-scrollbar-track { background: transparent; }
   .kanban-wrap::-webkit-scrollbar-thumb { background: var(--gray-200); border-radius: 3px; }
 
-  .column {
-    width: 260px;
-    min-width: 260px;
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-  }
-
-  .col-header {
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
-    padding: 0 2px 8px;
-    border-bottom: 3px solid var(--gray-200);
-  }
-  .col-header.active-col { border-bottom-color: var(--yellow); }
-
-  .col-title-row {
-    display: flex; align-items: center; gap: 6px;
-    font-family: 'Syne', sans-serif;
-    font-size: 13px; font-weight: 700;
-  }
-  .col-arrow { color: #ccc; font-size: 11px; }
-
+  .column { width: 260px; min-width: 260px; display: flex; flex-direction: column; gap: 8px; }
+  .col-header { display: flex; flex-direction: column; gap: 2px; padding: 0 2px 8px; border-bottom: 3px solid var(--gray-200); }
+  .col-title-row { display: flex; align-items: center; gap: 6px; font-family: 'Syne', sans-serif; font-size: 13px; font-weight: 700; }
   .col-meta { font-size: 11px; color: #999; }
   .col-meta strong { color: #555; }
 
-  .col-cards {
-    flex: 1;
-    overflow-y: auto;
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-    padding-right: 2px;
-  }
+  .col-cards { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; padding-right: 2px; }
   .col-cards::-webkit-scrollbar { width: 3px; }
   .col-cards::-webkit-scrollbar-thumb { background: var(--gray-200); border-radius: 2px; }
 
   /* ── CARD ── */
   .card {
-    background: var(--white);
-    border: 1px solid var(--gray-200);
-    border-radius: var(--radius);
-    padding: 12px;
-    cursor: grab;
-    transition: box-shadow .15s, transform .15s;
-    position: relative;
+    background: var(--white); border: 1px solid var(--gray-200); border-radius: var(--radius);
+    padding: 12px; cursor: grab; transition: box-shadow .15s, transform .15s; position: relative;
   }
   .card:hover { box-shadow: var(--shadow-md); transform: translateY(-1px); }
-  .card.dragging { opacity: .5; box-shadow: var(--shadow-lg); }
-  .card.drag-over { border: 2px dashed var(--yellow); background: var(--yellow-light); }
+  .card.dragging { opacity: .5; }
 
-  .card-top {
-    display: flex; align-items: flex-start; justify-content: space-between; gap: 8px;
-    margin-bottom: 4px;
-  }
-
-  .card-name {
-    font-size: 13px; font-weight: 600;
-    line-height: 1.3;
-    flex: 1;
-  }
-
-  .card-avatar {
-    width: 26px; height: 26px;
-    background: var(--yellow);
-    border-radius: 50%;
-    display: flex; align-items: center; justify-content: center;
-    font-size: 11px;
-    flex-shrink: 0;
-  }
-
-  .card-value {
-    font-size: 13px; font-weight: 600; color: var(--black);
-    margin-bottom: 3px;
-  }
-
-  .card-meta {
-    font-size: 11px; color: #aaa;
-    margin-bottom: 8px;
-  }
+  .card-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; margin-bottom: 4px; }
+  .card-name { font-size: 13px; font-weight: 600; line-height: 1.3; flex: 1; }
+  .card-avatar { width: 26px; height: 26px; background: var(--brown); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 11px; color: white; flex-shrink: 0; }
+  .card-value { font-size: 13px; font-weight: 600; margin-bottom: 3px; }
+  .card-meta { font-size: 11px; color: #aaa; margin-bottom: 8px; }
   .card-meta span + span::before { content: ' · '; }
 
-  .card-tag {
-    display: inline-flex; align-items: center; gap: 3px;
-    font-size: 10px; font-weight: 600;
-    padding: 2px 7px;
-    border-radius: 20px;
-    margin-bottom: 8px;
-  }
+  .card-tag { display: inline-flex; align-items: center; gap: 3px; font-size: 10px; font-weight: 600; padding: 2px 7px; border-radius: 20px; margin-bottom: 8px; }
   .card-tag.visita { background: #e0f2fe; color: #0369a1; }
   .card-tag.proposta { background: #fef9c3; color: #854d0e; }
 
-  .card-tasks {
-    display: flex; align-items: center; gap: 6px;
-  }
-
-  .task-chip {
-    display: flex; align-items: center; gap: 3px;
-    font-size: 10px; font-weight: 600;
-    padding: 2px 6px;
-    border-radius: 4px;
-  }
+  .card-footer { display: flex; align-items: center; gap: 6px; }
+  .task-chip { display: flex; align-items: center; gap: 3px; font-size: 10px; font-weight: 600; padding: 2px 6px; border-radius: 4px; }
   .task-chip.pending { background: #fef3c7; color: #92400e; border: 1px solid #fde68a; }
   .task-chip.done { background: #dcfce7; color: #166534; border: 1px solid #bbf7d0; }
   .task-chip.overdue { background: #fee2e2; color: #991b1b; border: 1px solid #fecaca; }
 
+  .card-actions { margin-left: auto; display: flex; gap: 4px; }
+  .card-btn { background: none; border: none; cursor: pointer; font-size: 14px; padding: 2px; opacity: .5; transition: opacity .15s; }
+  .card-btn:hover { opacity: 1; }
+
   .card-add {
-    width: 100%;
-    padding: 8px;
-    border: 1.5px dashed var(--gray-200);
-    border-radius: var(--radius);
-    background: transparent;
-    color: #bbb;
-    font-size: 12px;
-    cursor: pointer;
-    transition: all .15s;
-    display: flex; align-items: center; justify-content: center; gap: 4px;
-    font-family: inherit;
+    width: 100%; padding: 8px; border: 1.5px dashed var(--gray-200); border-radius: var(--radius);
+    background: transparent; color: #bbb; font-size: 12px; cursor: pointer; transition: all .15s;
+    display: flex; align-items: center; justify-content: center; gap: 4px; font-family: inherit;
   }
-  .card-add:hover { border-color: var(--yellow); color: var(--yellow-dark); background: var(--yellow-light); }
+  .card-add:hover { border-color: var(--brown); color: var(--brown-dark); background: var(--brown-light); }
 
   /* ── CONTACTS VIEW ── */
-  .contacts-wrap {
-    flex: 1;
-    overflow: auto;
-    padding: 20px;
-  }
-
-  .contacts-header {
-    display: flex; align-items: center; gap: 12px;
-    margin-bottom: 16px;
-  }
-
+  .contacts-wrap { flex: 1; overflow: auto; padding: 20px; }
+  .contacts-header { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; }
   .search-input {
-    height: 34px;
-    border: 1px solid var(--gray-200);
-    border-radius: 8px;
-    padding: 0 12px 0 34px;
-    font-family: inherit;
-    font-size: 13px;
-    background: var(--white);
-    outline: none;
-    transition: border .15s;
-    width: 280px;
+    height: 34px; border: 1px solid var(--gray-200); border-radius: 8px;
+    padding: 0 12px 0 34px; font-family: inherit; font-size: 13px;
+    background: var(--white); outline: none; transition: border .15s; width: 280px;
   }
-  .search-input:focus { border-color: var(--yellow); }
+  .search-input:focus { border-color: var(--brown); }
 
-  table {
-    width: 100%;
-    border-collapse: collapse;
-    background: var(--white);
-    border-radius: var(--radius);
-    overflow: hidden;
-    box-shadow: var(--shadow-sm);
-  }
-
-  thead th {
-    padding: 10px 14px;
-    font-size: 11px;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: .05em;
-    color: #999;
-    background: var(--gray-50);
-    border-bottom: 1px solid var(--gray-200);
-    text-align: left;
-  }
-
-  tbody tr {
-    border-bottom: 1px solid var(--gray-100);
-    transition: background .1s;
-  }
+  table { width: 100%; border-collapse: collapse; background: var(--white); border-radius: var(--radius); overflow: hidden; box-shadow: var(--shadow-sm); }
+  thead th { padding: 10px 14px; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; color: #999; background: var(--gray-50); border-bottom: 1px solid var(--gray-200); text-align: left; }
+  tbody tr { border-bottom: 1px solid var(--gray-100); transition: background .1s; }
   tbody tr:last-child { border-bottom: none; }
-  tbody tr:hover { background: var(--yellow-light); }
+  tbody tr:hover { background: var(--brown-light); }
+  tbody td { padding: 11px 14px; font-size: 13px; vertical-align: middle; }
+  .contact-name-cell { display: flex; align-items: center; gap: 10px; font-weight: 600; }
+  .mini-avatar { width: 30px; height: 30px; background: var(--brown); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700; flex-shrink: 0; color: white; }
+  .stage-badge { font-size: 11px; padding: 2px 8px; border-radius: 20px; font-weight: 600; }
+  .action-btn { padding: 4px 10px; border: 1px solid var(--gray-200); border-radius: 6px; background: var(--white); font-size: 11px; cursor: pointer; font-family: inherit; transition: all .15s; color: #555; margin-right: 4px; }
+  .action-btn:hover { background: var(--brown-light); border-color: var(--brown); }
 
-  tbody td {
-    padding: 11px 14px;
-    font-size: 13px;
-    vertical-align: middle;
+  /* ── ATIVIDADES VIEW ── */
+  .ativ-wrap { flex: 1; overflow: auto; padding: 20px; display: flex; flex-direction: column; gap: 16px; }
+  .ativ-header { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .ativ-filters { display: flex; gap: 6px; }
+  .filter-chip {
+    padding: 5px 12px; border-radius: 20px; border: 1.5px solid var(--gray-200);
+    font-size: 12px; font-weight: 600; cursor: pointer; background: white; transition: all .15s;
   }
+  .filter-chip.active { background: var(--brown); border-color: var(--brown); color: white; }
 
-  .contact-name-cell {
-    display: flex; align-items: center; gap: 10px;
-    font-weight: 600;
-  }
+  .ativ-list { display: flex; flex-direction: column; gap: 8px; }
 
-  .mini-avatar {
-    width: 30px; height: 30px;
-    background: var(--yellow);
-    border-radius: 50%;
-    display: flex; align-items: center; justify-content: center;
-    font-size: 11px; font-weight: 700;
-    flex-shrink: 0;
+  .ativ-item {
+    background: white; border: 1px solid var(--gray-200); border-radius: var(--radius);
+    padding: 14px 16px; display: flex; align-items: flex-start; gap: 14px;
+    transition: box-shadow .15s;
   }
+  .ativ-item:hover { box-shadow: var(--shadow-md); }
+  .ativ-item.done-item { opacity: .55; }
 
-  .stage-badge {
-    font-size: 11px;
-    padding: 2px 8px;
-    border-radius: 20px;
-    font-weight: 600;
+  .ativ-icon {
+    width: 36px; height: 36px; border-radius: 10px; display: flex; align-items: center; justify-content: center;
+    font-size: 16px; flex-shrink: 0;
   }
+  .ativ-icon.ligacao { background: #dbeafe; }
+  .ativ-icon.visita { background: #dcfce7; }
+  .ativ-icon.email { background: #fef3c7; }
+  .ativ-icon.tarefa { background: #f3e8ff; }
 
-  .action-btn {
-    padding: 4px 10px;
-    border: 1px solid var(--gray-200);
-    border-radius: 6px;
-    background: var(--white);
-    font-size: 11px;
-    cursor: pointer;
-    font-family: inherit;
-    transition: all .15s;
-    color: #555;
-    margin-right: 4px;
+  .ativ-body { flex: 1; }
+  .ativ-title { font-size: 13px; font-weight: 600; margin-bottom: 2px; }
+  .ativ-sub { font-size: 11px; color: #888; display: flex; gap: 10px; flex-wrap: wrap; }
+  .ativ-sub span { display: flex; align-items: center; gap: 4px; }
+
+  .ativ-right { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; flex-shrink: 0; }
+  .ativ-date { font-size: 11px; color: #aaa; }
+  .ativ-status {
+    font-size: 10px; font-weight: 700; padding: 2px 8px; border-radius: 10px;
   }
-  .action-btn:hover { background: var(--yellow-light); border-color: var(--yellow); color: var(--black); }
+  .ativ-status.pendente { background: #fef3c7; color: #92400e; }
+  .ativ-status.concluida { background: #dcfce7; color: #166534; }
+  .ativ-status.atrasada { background: #fee2e2; color: #991b1b; }
+
+  .ativ-done-btn {
+    width: 22px; height: 22px; border-radius: 50%; border: 2px solid var(--gray-200);
+    background: white; cursor: pointer; display: flex; align-items: center; justify-content: center;
+    font-size: 11px; transition: all .15s; flex-shrink: 0; margin-top: 7px;
+  }
+  .ativ-done-btn:hover { border-color: var(--green); background: #dcfce7; }
+  .ativ-done-btn.done { border-color: var(--green); background: var(--green); color: white; }
 
   /* ── MODAL ── */
   .modal-overlay {
-    display: none;
-    position: fixed; inset: 0;
-    background: rgba(0,0,0,.4);
-    z-index: 1000;
-    align-items: center;
-    justify-content: center;
-    animation: fadeIn .15s;
+    display: none; position: fixed; inset: 0; background: rgba(0,0,0,.4);
+    z-index: 1000; align-items: center; justify-content: center;
   }
   .modal-overlay.open { display: flex; }
 
+  .modal {
+    background: var(--white); border-radius: 14px; width: 520px;
+    max-width: 95vw; max-height: 92vh; overflow-y: auto;
+    box-shadow: var(--shadow-lg); animation: slideUp .2s;
+  }
+
+  @keyframes slideUp { from { transform: translateY(20px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
   @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
 
-  .modal {
-    background: var(--white);
-    border-radius: 14px;
-    width: 480px;
-    max-width: 95vw;
-    max-height: 90vh;
-    overflow-y: auto;
-    box-shadow: var(--shadow-lg);
-    animation: slideUp .2s;
-  }
-  @keyframes slideUp { from { transform: translateY(20px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
-
-  .modal-header {
-    padding: 20px 24px 16px;
-    border-bottom: 1px solid var(--gray-100);
-    display: flex; align-items: center; justify-content: space-between;
-  }
-
-  .modal-header h2 {
-    font-family: 'Syne', sans-serif;
-    font-size: 17px; font-weight: 800;
-  }
-
-  .modal-close {
-    width: 30px; height: 30px;
-    border-radius: 8px;
-    border: none; background: var(--gray-100);
-    cursor: pointer;
-    font-size: 16px; color: #666;
-    display: flex; align-items: center; justify-content: center;
-    transition: background .15s;
-  }
+  .modal-header { padding: 20px 24px 16px; border-bottom: 1px solid var(--gray-100); display: flex; align-items: center; justify-content: space-between; }
+  .modal-header h2 { font-family: 'Syne', sans-serif; font-size: 17px; font-weight: 800; }
+  .modal-close { width: 30px; height: 30px; border-radius: 8px; border: none; background: var(--gray-100); cursor: pointer; font-size: 16px; color: #666; display: flex; align-items: center; justify-content: center; transition: background .15s; }
   .modal-close:hover { background: var(--gray-200); }
-
   .modal-body { padding: 20px 24px; display: flex; flex-direction: column; gap: 14px; }
   .modal-footer { padding: 16px 24px; border-top: 1px solid var(--gray-100); display: flex; justify-content: flex-end; gap: 8px; }
 
   .form-group { display: flex; flex-direction: column; gap: 5px; }
   .form-group label { font-size: 12px; font-weight: 600; color: #555; }
-
   .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-
   .form-control {
-    height: 36px;
-    border: 1px solid var(--gray-200);
-    border-radius: var(--radius-sm);
-    padding: 0 10px;
-    font-family: inherit;
-    font-size: 13px;
-    color: var(--black);
-    background: var(--white);
-    outline: none;
-    transition: border .15s;
+    height: 36px; border: 1px solid var(--gray-200); border-radius: var(--radius-sm);
+    padding: 0 10px; font-family: inherit; font-size: 13px; color: var(--black);
+    background: var(--white); outline: none; transition: border .15s;
   }
-  .form-control:focus { border-color: var(--yellow); box-shadow: 0 0 0 3px rgba(245,197,24,.15); }
-
+  .form-control:focus { border-color: var(--brown); box-shadow: 0 0 0 3px rgba(139,94,60,.1); }
   select.form-control { cursor: pointer; }
+  textarea.form-control { height: 72px; padding: 8px 10px; resize: vertical; }
 
-  .btn-secondary {
-    height: 34px;
-    padding: 0 14px;
-    border: 1px solid var(--gray-200);
-    border-radius: var(--radius-sm);
-    background: var(--white);
-    font-family: inherit;
-    font-size: 13px;
-    color: #555;
-    cursor: pointer;
-    transition: background .15s;
-  }
+  .btn-secondary { height: 34px; padding: 0 14px; border: 1px solid var(--gray-200); border-radius: var(--radius-sm); background: var(--white); font-family: inherit; font-size: 13px; color: #555; cursor: pointer; transition: background .15s; }
   .btn-secondary:hover { background: var(--gray-100); }
 
-  /* ── TOAST ── */
-  .toast {
-    position: fixed;
-    bottom: 24px; right: 24px;
-    background: var(--black);
-    color: var(--white);
-    padding: 10px 18px;
-    border-radius: 8px;
-    font-size: 13px;
-    font-weight: 500;
-    display: none;
-    z-index: 9999;
-    animation: slideUp .2s;
-    gap: 8px;
-    align-items: center;
-    max-width: 320px;
+  /* ── TABS INSIDE MODAL ── */
+  .modal-tabs { display: flex; gap: 0; border-bottom: 1px solid var(--gray-100); padding: 0 24px; }
+  .modal-tab { padding: 10px 14px 8px; font-size: 12px; font-weight: 600; color: #aaa; cursor: pointer; border-bottom: 2px solid transparent; transition: all .15s; }
+  .modal-tab.active { color: var(--black); border-bottom-color: var(--brown); }
+  .modal-tab-content { display: none; }
+  .modal-tab-content.active { display: flex; flex-direction: column; gap: 14px; }
+
+  /* ── DRIVE ATTACHMENTS ── */
+  .attachments-area {
+    border: 1.5px dashed var(--gray-200); border-radius: var(--radius);
+    padding: 16px; display: flex; flex-direction: column; gap: 10px;
+    transition: border-color .15s;
   }
+  .attachments-area:hover { border-color: var(--brown); }
+  .attach-hint { font-size: 12px; color: #aaa; text-align: center; }
+
+  .drive-link-row { display: flex; gap: 8px; }
+  .drive-link-row input { flex: 1; }
+
+  .attachment-list { display: flex; flex-direction: column; gap: 6px; }
+  .attachment-item {
+    display: flex; align-items: center; gap: 10px;
+    padding: 8px 10px; background: var(--gray-50); border-radius: 8px;
+    border: 1px solid var(--gray-200); font-size: 12px;
+  }
+  .attachment-icon { font-size: 18px; flex-shrink: 0; }
+  .attachment-name { flex: 1; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .attachment-remove { background: none; border: none; cursor: pointer; color: #ccc; font-size: 14px; transition: color .15s; }
+  .attachment-remove:hover { color: var(--red); }
+  .attachment-open { font-size: 11px; color: var(--brown); text-decoration: none; font-weight: 600; }
+  .attachment-open:hover { text-decoration: underline; }
+
+  /* ── ACTIVITIES IN MODAL ── */
+  .modal-ativ-list { display: flex; flex-direction: column; gap: 6px; max-height: 200px; overflow-y: auto; }
+  .modal-ativ-item {
+    display: flex; align-items: center; gap: 10px;
+    padding: 8px 10px; background: var(--gray-50); border-radius: 8px;
+    font-size: 12px; border: 1px solid var(--gray-100);
+  }
+  .modal-ativ-item.done { opacity: .5; text-decoration: line-through; }
+
+  /* ── CONFIG VIEW ── */
+  .config-wrap { overflow: auto; padding: 20px; display: flex; flex-direction: column; gap: 16px; }
+  .config-card {
+    background: linear-gradient(135deg, #1a1a2e, #16213e);
+    color: white; padding: 20px 24px; border-radius: var(--radius);
+    display: flex; flex-direction: column; gap: 14px;
+  }
+  .config-card h3 { font-family: 'Syne', sans-serif; font-size: 15px; font-weight: 800; }
+  .config-card p { font-size: 12px; color: #aaa; line-height: 1.5; }
+  .config-row { display: flex; gap: 10px; flex-wrap: wrap; }
+  .config-input {
+    flex: 1; min-width: 200px; height: 34px; border: 1px solid rgba(255,255,255,.15);
+    border-radius: 6px; padding: 0 10px; background: rgba(255,255,255,.07);
+    color: white; font-family: inherit; font-size: 12px; outline: none; transition: border .15s;
+  }
+  .config-input:focus { border-color: var(--brown); }
+  .config-input::placeholder { color: rgba(255,255,255,.3); }
+  .btn-connect { height: 34px; padding: 0 16px; background: var(--brown); border: none; border-radius: 6px; font-family: inherit; font-size: 12px; font-weight: 700; color: white; cursor: pointer; white-space: nowrap; transition: background .15s; }
+  .btn-connect:hover { background: var(--brown-dark); }
+
+  .config-card-light { background: white; border: 1px solid var(--gray-200); padding: 20px 24px; border-radius: var(--radius); display: flex; flex-direction: column; gap: 14px; }
+  .config-card-light h3 { font-family: 'Syne', sans-serif; font-size: 15px; font-weight: 800; }
+  .config-card-light p { font-size: 12px; color: #888; line-height: 1.5; }
+
+  .status-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #555; margin-right: 6px; }
+  .status-dot.ok { background: var(--green); box-shadow: 0 0 6px rgba(34,197,94,.5); }
+  .status-dot.err { background: var(--red); }
+
+  .empty-col { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; color: #ccc; font-size: 12px; padding: 24px 0; }
+  .loading-spinner { width: 18px; height: 18px; border: 2px solid var(--gray-200); border-top-color: var(--brown); border-radius: 50%; animation: spin .6s linear infinite; display: inline-block; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* ── TOAST ── */
+  .toast { position: fixed; bottom: 24px; right: 24px; background: var(--black); color: var(--white); padding: 10px 18px; border-radius: 8px; font-size: 13px; font-weight: 500; display: none; z-index: 9999; animation: slideUp .2s; gap: 8px; align-items: center; max-width: 320px; }
   .toast.show { display: flex; }
   .toast.success::before { content: '✓'; background: var(--green); color: white; width: 18px; height: 18px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 10px; flex-shrink: 0; }
   .toast.error::before { content: '✕'; background: var(--red); color: white; width: 18px; height: 18px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 10px; flex-shrink: 0; }
 
-  /* ── SUPABASE CONFIG ── */
-  .supabase-banner {
-    background: linear-gradient(135deg, #1a1a2e, #16213e);
-    color: white;
-    padding: 20px 24px;
-    border-radius: var(--radius);
-    margin: 20px;
-    display: flex;
-    flex-direction: column;
-    gap: 14px;
-  }
-  .supabase-banner h3 { font-family: 'Syne', sans-serif; font-size: 15px; font-weight: 800; }
-  .supabase-banner p { font-size: 12px; color: #aaa; line-height: 1.5; }
-  .config-row { display: flex; gap: 10px; }
-  .config-input {
-    flex: 1;
-    height: 34px;
-    border: 1px solid rgba(255,255,255,.15);
-    border-radius: 6px;
-    padding: 0 10px;
-    background: rgba(255,255,255,.07);
-    color: white;
-    font-family: inherit;
-    font-size: 12px;
-    outline: none;
-    transition: border .15s;
-  }
-  .config-input:focus { border-color: var(--yellow); }
-  .config-input::placeholder { color: rgba(255,255,255,.3); }
-  .btn-connect {
-    height: 34px;
-    padding: 0 16px;
-    background: var(--yellow);
-    border: none;
-    border-radius: 6px;
-    font-family: inherit;
-    font-size: 12px;
-    font-weight: 700;
-    color: var(--black);
-    cursor: pointer;
-    white-space: nowrap;
-    transition: background .15s;
-  }
-  .btn-connect:hover { background: var(--yellow-dark); }
-
-  .status-dot {
-    display: inline-block;
-    width: 8px; height: 8px;
-    border-radius: 50%;
-    background: #555;
-    margin-right: 6px;
-  }
-  .status-dot.ok { background: var(--green); box-shadow: 0 0 6px rgba(34,197,94,.5); }
-  .status-dot.err { background: var(--red); }
-
-  .empty-col {
-    flex: 1;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 6px;
-    color: #ccc;
-    font-size: 12px;
-    padding: 24px 0;
-  }
-  .empty-col svg { color: #ddd; }
-
-  .loading-spinner {
-    width: 18px; height: 18px;
-    border: 2px solid var(--gray-200);
-    border-top-color: var(--yellow);
-    border-radius: 50%;
-    animation: spin .6s linear infinite;
-    display: inline-block;
-  }
-  @keyframes spin { to { transform: rotate(360deg); } }
-
-  /* View toggles */
+  /* view wrappers */
   .view-kanban { display: flex; }
-  .view-contacts { display: none; }
-  .view-config { display: none; }
+  .view-contacts, .view-ativ, .view-config { display: none; }
+
+  pre { white-space: pre-wrap; word-break: break-all; }
 </style>
 </head>
 <body>
 
-<!-- HEADER -->
+<!-- ══ LOGIN SCREEN ══════════════════════════════════════════════════════ -->
+<div id="loginScreen">
+  <div class="login-card">
+    <div class="login-logo">
+      <div class="login-logo-icon">🦉</div>
+      <div class="login-logo-text">
+        <strong>OWL</strong>
+        <span>Pipeline de Vendas</span>
+      </div>
+    </div>
+
+    <div class="login-tabs">
+      <button class="login-tab active" onclick="setLoginTab('login',this)">Entrar</button>
+      <button class="login-tab" onclick="setLoginTab('register',this)">Criar conta</button>
+    </div>
+
+    <div class="login-form">
+      <input class="login-input" id="lEmail" type="email" placeholder="seu@email.com">
+      <input class="login-input" id="lPassword" type="password" placeholder="Senha">
+      <input class="login-input" id="lName" type="text" placeholder="Seu nome" style="display:none">
+      <div class="login-err" id="loginErr"></div>
+      <button class="login-btn" id="loginBtn" onclick="doLogin()">
+        <span id="loginBtnText">Entrar</span>
+      </button>
+    </div>
+    <div class="login-msg" id="loginMsg">Configure o Supabase em ⚙️ Configurações para ativar o login.</div>
+  </div>
+</div>
+
+<!-- ══ HEADER ════════════════════════════════════════════════════════════ -->
 <header>
   <div class="logo-wrap">
     <div class="logo-icon">🦉</div>
@@ -717,7 +539,6 @@
     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
     <input type="text" id="globalSearch" placeholder="Pesquisar contatos, negócios…" oninput="onGlobalSearch(this.value)">
   </div>
-
   <div class="header-spacer"></div>
 
   <button class="notif-btn" title="Notificações">
@@ -726,15 +547,16 @@
   </button>
 
   <div class="user-pill">
-    <div class="user-avatar">F</div>
+    <div class="user-avatar" id="headerAvatar">?</div>
     <div class="user-info">
-      <strong id="userName">Meu CRM</strong>
-      <span id="userEmail">configurar →</span>
+      <strong id="userName">OWL CRM</strong>
+      <span id="userEmail">não conectado</span>
     </div>
   </div>
+  <button class="logout-btn" onclick="doLogout()">Sair</button>
 </header>
 
-<!-- BODY -->
+<!-- ══ BODY ══════════════════════════════════════════════════════════════ -->
 <div class="app-body">
 
   <!-- SIDEBAR -->
@@ -742,13 +564,15 @@
     <button class="nav-btn active" onclick="switchView('kanban')" title="Pipeline">
       <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="18" rx="1"/><rect x="14" y="3" width="7" height="11" rx="1"/></svg>
     </button>
+    <button class="nav-btn" onclick="switchView('ativ')" title="Atividades">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+    </button>
     <button class="nav-btn" onclick="switchView('contacts')" title="Contatos">
       <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
     </button>
-    <button class="nav-btn" onclick="switchView('config')" title="Configurar Supabase">
+    <button class="nav-btn" onclick="switchView('config')" title="Configurações">
       <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg>
     </button>
-
     <div class="sidebar-bot">
       <button class="nav-btn" title="Coruja">🦉</button>
     </div>
@@ -758,19 +582,15 @@
   <main>
     <!-- TABS -->
     <div class="tabs-bar">
-      <div class="tab active" onclick="setTab(this,'pipeline')">
+      <div class="tab active" id="tab-pipeline" onclick="setTab(this,'pipeline')">
         <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="18" rx="1"/><rect x="14" y="3" width="7" height="11" rx="1"/></svg>
         Pipeline
       </div>
-      <div class="tab" onclick="setTab(this,'atividades')">
+      <div class="tab" id="tab-atividades" onclick="setTab(this,'atividades')">
         <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
         Atividades
       </div>
-      <div class="tab" onclick="setTab(this,'funil')">
-        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>
-        Funil
-      </div>
-      <div class="tab" onclick="setTab(this,'contatos')">
+      <div class="tab" id="tab-contatos" onclick="setTab(this,'contatos')">
         <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
         Contatos
       </div>
@@ -779,17 +599,14 @@
     <!-- CONTENT -->
     <div class="content">
 
-      <!-- KANBAN VIEW -->
+      <!-- ── KANBAN ── -->
       <div class="view-kanban" style="flex-direction:column;flex:1;overflow:hidden;">
-
-        <!-- TOOLBAR -->
         <div class="toolbar">
           <div class="funnel-select">
             Funil Padrão
             <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg>
           </div>
           <span class="results-badge" id="resultsCount">0 negócios</span>
-
           <div class="toolbar-right">
             <button class="btn-primary" onclick="openNewDeal()">
               <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
@@ -803,12 +620,32 @@
             </button>
           </div>
         </div>
-
-        <!-- KANBAN BOARD -->
         <div class="kanban-wrap" id="kanbanBoard"></div>
       </div>
 
-      <!-- CONTACTS VIEW -->
+      <!-- ── ATIVIDADES ── -->
+      <div class="view-ativ">
+        <div class="ativ-wrap">
+          <div class="ativ-header">
+            <button class="btn-primary" onclick="openNewActivity()">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+              Nova atividade
+            </button>
+            <div class="ativ-filters">
+              <button class="filter-chip active" onclick="filterActivities('todas',this)">Todas</button>
+              <button class="filter-chip" onclick="filterActivities('pendente',this)">Pendentes</button>
+              <button class="filter-chip" onclick="filterActivities('concluida',this)">Concluídas</button>
+              <button class="filter-chip" onclick="filterActivities('ligacao',this)">📞 Ligação</button>
+              <button class="filter-chip" onclick="filterActivities('visita',this)">🏠 Visita</button>
+              <button class="filter-chip" onclick="filterActivities('email',this)">✉️ E-mail</button>
+            </div>
+            <div style="margin-left:auto;font-size:12px;color:#888" id="ativCount"></div>
+          </div>
+          <div class="ativ-list" id="ativList"></div>
+        </div>
+      </div>
+
+      <!-- ── CONTATOS TABLE ── -->
       <div class="view-contacts">
         <div class="contacts-wrap">
           <div class="contacts-header">
@@ -825,12 +662,7 @@
           <table>
             <thead>
               <tr>
-                <th>Nome / Empreendimento</th>
-                <th>Valor</th>
-                <th>Fase</th>
-                <th>Data</th>
-                <th>Dias</th>
-                <th>Ações</th>
+                <th>Nome / Empreendimento</th><th>Valor</th><th>Fase</th><th>Data</th><th>Dias</th><th>Ações</th>
               </tr>
             </thead>
             <tbody id="contactsTable"></tbody>
@@ -838,145 +670,358 @@
         </div>
       </div>
 
-      <!-- CONFIG VIEW -->
+      <!-- ── CONFIG ── -->
       <div class="view-config">
-        <div class="supabase-banner">
-          <h3>🔌 Conectar ao Supabase</h3>
-          <p>Configure seu banco de dados Supabase para salvar os dados com segurança. Crie uma conta grátis em <strong>supabase.com</strong>, crie um projeto e copie a URL e a chave anon abaixo.</p>
-          <div class="config-row">
-            <input class="config-input" id="sbUrl" type="text" placeholder="https://xxxx.supabase.co" oninput="saveCreds()">
-            <input class="config-input" id="sbKey" type="password" placeholder="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9…" oninput="saveCreds()">
-            <button class="btn-connect" onclick="connectSupabase()">Conectar</button>
-          </div>
-          <div style="font-size:12px;color:#aaa;display:flex;align-items:center">
-            <span class="status-dot" id="sbStatus"></span>
-            <span id="sbStatusText">Não configurado — dados salvos localmente por enquanto.</span>
-          </div>
-          <div style="margin-top:4px">
-            <p>SQL para criar a tabela no Supabase (copie e execute no SQL Editor):</p>
-            <pre style="background:rgba(255,255,255,.07);padding:10px;border-radius:6px;font-size:11px;overflow-x:auto;margin-top:6px;color:#ccc;line-height:1.6">CREATE TABLE deals (
+        <div class="config-wrap">
+
+          <!-- Supabase -->
+          <div class="config-card">
+            <h3>🔌 Supabase — Banco de dados + Login</h3>
+            <p>Cole a URL e a chave <strong>anon</strong> do seu projeto Supabase. Após conectar, o login por e-mail/senha ficará disponível.</p>
+            <div class="config-row">
+              <input class="config-input" id="sbUrl" type="text" placeholder="https://xxxx.supabase.co" oninput="saveCreds()">
+              <input class="config-input" id="sbKey" type="password" placeholder="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9…" oninput="saveCreds()">
+              <button class="btn-connect" onclick="connectSupabase()">Conectar</button>
+            </div>
+            <div style="font-size:12px;color:#aaa;display:flex;align-items:center">
+              <span class="status-dot" id="sbStatus"></span>
+              <span id="sbStatusText">Não configurado.</span>
+            </div>
+            <div>
+              <p style="margin-bottom:6px">Execute no <strong>SQL Editor</strong> do Supabase:</p>
+              <pre style="background:rgba(255,255,255,.07);padding:10px;border-radius:6px;font-size:11px;color:#ccc;line-height:1.7">-- Negócios
+CREATE TABLE deals (
   id uuid DEFAULT gen_random_uuid() PRIMARY KEY,
+  user_id uuid REFERENCES auth.users(id),
   name text NOT NULL,
-  value numeric DEFAULT 0,
+  emp text,
+  value text,
   stage text DEFAULT 'Base',
   date text,
-  days integer DEFAULT 0,
   tag text,
+  attachments jsonb DEFAULT '[]',
   created_at timestamptz DEFAULT now()
-);</pre>
+);
+ALTER TABLE deals ENABLE ROW LEVEL SECURITY;
+CREATE POLICY "user owns deals" ON deals FOR ALL USING (auth.uid() = user_id);
+
+-- Atividades
+CREATE TABLE activities (
+  id uuid DEFAULT gen_random_uuid() PRIMARY KEY,
+  user_id uuid REFERENCES auth.users(id),
+  deal_id uuid REFERENCES deals(id) ON DELETE CASCADE,
+  type text NOT NULL,
+  title text NOT NULL,
+  notes text,
+  due_date text,
+  status text DEFAULT 'pendente',
+  gcal_event_id text,
+  created_at timestamptz DEFAULT now()
+);
+ALTER TABLE activities ENABLE ROW LEVEL SECURITY;
+CREATE POLICY "user owns activities" ON activities FOR ALL USING (auth.uid() = user_id);</pre>
+            </div>
           </div>
+
+          <!-- Google -->
+          <div class="config-card-light">
+            <h3>🗓️ Google Agenda + Drive</h3>
+            <p>Para sincronizar atividades com o Google Agenda e anexar arquivos do Google Drive, você precisa de um <strong>Google OAuth Client ID</strong>. Acesse <a href="https://console.cloud.google.com" target="_blank" style="color:var(--brown)">console.cloud.google.com</a>, crie um projeto, ative as APIs <em>Google Calendar</em> e <em>Google Drive</em>, e crie credenciais OAuth 2.0.</p>
+            <div style="display:flex;gap:10px;flex-wrap:wrap">
+              <input class="form-control" id="gcClientId" placeholder="Google OAuth Client ID" style="flex:1;min-width:200px" oninput="saveGoogleCreds()">
+              <button class="btn-primary" onclick="initGoogleAuth()">Autorizar Google</button>
+            </div>
+            <div style="font-size:12px;color:#aaa;display:flex;align-items:center">
+              <span class="status-dot" id="gStatus"></span>
+              <span id="gStatusText">Google não autorizado.</span>
+            </div>
+          </div>
+
         </div>
       </div>
 
-    </div>
+    </div><!-- .content -->
   </main>
-</div>
+</div><!-- .app-body -->
 
-<!-- MODAL: NOVO NEGÓCIO -->
+<!-- ══ MODAL: NEGÓCIO ════════════════════════════════════════════════════ -->
 <div class="modal-overlay" id="dealModal">
-  <div class="modal">
+  <div class="modal" style="width:560px">
     <div class="modal-header">
       <h2 id="modalTitle">Novo Negócio</h2>
-      <button class="modal-close" onclick="closeModal()">✕</button>
+      <button class="modal-close" onclick="closeModal('dealModal')">✕</button>
     </div>
+    <div class="modal-tabs">
+      <div class="modal-tab active" onclick="setModalTab(this,'tab-dados')">Dados</div>
+      <div class="modal-tab" onclick="setModalTab(this,'tab-ativs')">Atividades</div>
+      <div class="modal-tab" onclick="setModalTab(this,'tab-arquivos')">📎 Arquivos</div>
+    </div>
+
+    <!-- TAB: DADOS -->
     <div class="modal-body">
-      <input type="hidden" id="dealId">
-      <div class="form-row">
-        <div class="form-group">
-          <label>Nome do cliente *</label>
-          <input class="form-control" id="fName" placeholder="Ex: João Silva" required>
+      <div class="modal-tab-content active" id="tab-dados">
+        <input type="hidden" id="dealId">
+        <div class="form-row">
+          <div class="form-group">
+            <label>Nome do cliente *</label>
+            <input class="form-control" id="fName" placeholder="Ex: João Silva">
+          </div>
+          <div class="form-group">
+            <label>Empreendimento</label>
+            <input class="form-control" id="fEmp" placeholder="Ex: Alphaville">
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Valor (R$)</label>
+            <input class="form-control" id="fValue" type="text" placeholder="1.000.000,00" oninput="maskCurrency(this)">
+          </div>
+          <div class="form-group">
+            <label>Fase</label>
+            <select class="form-control" id="fStage">
+              <option>Base</option><option>Qualificação</option><option>Visita Agendada</option>
+              <option>Visita Realizada</option><option>Proposta / Negociação</option>
+              <option>Fechamento / Assinatura</option><option>Perdido</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Tag</label>
+            <select class="form-control" id="fTag">
+              <option value="">Nenhuma</option>
+              <option value="visita">Visita</option>
+              <option value="proposta">Proposta</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Data</label>
+            <input class="form-control" id="fDate" type="date">
+          </div>
         </div>
         <div class="form-group">
-          <label>Empreendimento</label>
-          <input class="form-control" id="fEmp" placeholder="Ex: Alphaville">
+          <label>Observações</label>
+          <textarea class="form-control" id="fNotes" placeholder="Anotações sobre o cliente…"></textarea>
         </div>
       </div>
-      <div class="form-row">
-        <div class="form-group">
-          <label>Valor (R$)</label>
-          <input class="form-control" id="fValue" type="text" placeholder="1.000.000,00" oninput="maskCurrency(this)">
-        </div>
-        <div class="form-group">
-          <label>Fase</label>
-          <select class="form-control" id="fStage">
-            <option>Base</option>
-            <option>Qualificação</option>
-            <option>Visita Agendada</option>
-            <option>Visita Realizada</option>
-            <option>Proposta / Negociação</option>
-            <option>Fechamento / Assinatura</option>
-            <option>Perdido</option>
-          </select>
-        </div>
+
+      <!-- TAB: ATIVIDADES DO CARD -->
+      <div class="modal-tab-content" id="tab-ativs">
+        <button class="btn-primary" style="align-self:flex-start" onclick="openNewActivityForDeal()">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          Adicionar atividade
+        </button>
+        <div class="modal-ativ-list" id="dealActivitiesList"></div>
       </div>
-      <div class="form-row">
-        <div class="form-group">
-          <label>Tag</label>
-          <select class="form-control" id="fTag">
-            <option value="">Nenhuma</option>
-            <option value="visita">Visita</option>
-            <option value="proposta">Proposta</option>
-          </select>
+
+      <!-- TAB: ARQUIVOS -->
+      <div class="modal-tab-content" id="tab-arquivos">
+        <p style="font-size:12px;color:#888;line-height:1.5">Cole o link de um arquivo do Google Drive (ou qualquer URL pública). Para arquivos do Drive, clique em <strong>"Compartilhar → Qualquer pessoa com o link"</strong> antes de colar.</p>
+        <div class="drive-link-row">
+          <input class="form-control" id="newAttachName" placeholder="Nome do arquivo (ex: Proposta.pdf)">
+          <input class="form-control" id="newAttachUrl" placeholder="https://drive.google.com/file/d/...">
+          <button class="btn-primary" onclick="addAttachment()">Adicionar</button>
         </div>
-        <div class="form-group">
-          <label>Data</label>
-          <input class="form-control" id="fDate" type="date">
+        <div class="attachment-list" id="attachmentList"></div>
+        <div id="drivePickerBtn" style="display:none">
+          <button class="btn-secondary" onclick="openDrivePicker()" style="width:100%;justify-content:center;display:flex;align-items:center;gap:6px">
+            <span>📂</span> Selecionar do Google Drive
+          </button>
         </div>
       </div>
     </div>
+
     <div class="modal-footer">
-      <button class="btn-secondary" onclick="closeModal()">Cancelar</button>
-      <button class="btn-primary" onclick="saveDeal()">
+      <button class="btn-secondary" onclick="closeModal('dealModal')">Cancelar</button>
+      <button class="btn-primary" id="saveDealBtn" onclick="saveDeal()">
         <span id="saveBtnText">Salvar negócio</span>
       </button>
     </div>
   </div>
 </div>
 
-<!-- TOAST -->
+<!-- ══ MODAL: ATIVIDADE ══════════════════════════════════════════════════ -->
+<div class="modal-overlay" id="ativModal">
+  <div class="modal" style="width:460px">
+    <div class="modal-header">
+      <h2 id="ativModalTitle">Nova Atividade</h2>
+      <button class="modal-close" onclick="closeModal('ativModal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="ativId">
+      <div class="form-row">
+        <div class="form-group">
+          <label>Tipo *</label>
+          <select class="form-control" id="aType">
+            <option value="ligacao">📞 Ligação</option>
+            <option value="visita">🏠 Visita</option>
+            <option value="email">✉️ E-mail</option>
+            <option value="tarefa">✅ Tarefa</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Negócio vinculado</label>
+          <select class="form-control" id="aDeal"></select>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Título *</label>
+        <input class="form-control" id="aTitle" placeholder="Ex: Ligar para confirmar visita">
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Data/hora</label>
+          <input class="form-control" id="aDueDate" type="datetime-local">
+        </div>
+        <div class="form-group">
+          <label>Status</label>
+          <select class="form-control" id="aStatus">
+            <option value="pendente">Pendente</option>
+            <option value="concluida">Concluída</option>
+            <option value="atrasada">Atrasada</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Notas</label>
+        <textarea class="form-control" id="aNotes" placeholder="Detalhes da atividade…"></textarea>
+      </div>
+      <div style="background:var(--brown-light);border-radius:8px;padding:12px;font-size:12px;color:var(--brown-dark);display:flex;align-items:flex-start;gap:8px">
+        <span>🗓️</span>
+        <div>
+          <strong>Sincronizar com Google Agenda</strong> — após salvar, clique em "Abrir no Google Agenda" no card da atividade para adicionar ao seu calendário. Para sincronização automática, configure o Google OAuth em ⚙️ Configurações.
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-secondary" onclick="closeModal('ativModal')">Cancelar</button>
+      <button class="btn-primary" id="saveAtivBtn" onclick="saveActivity()">
+        <span id="saveAtivBtnText">Salvar atividade</span>
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ TOAST ══════════════════════════════════════════════════════════════ -->
 <div class="toast" id="toast"></div>
 
 <script>
-// ── STATE ──────────────────────────────────────────────────────────────────
-const STAGES = [
-  'Base',
-  'Qualificação',
-  'Visita Agendada',
-  'Visita Realizada',
-  'Proposta / Negociação',
-  'Fechamento / Assinatura',
-  'Perdido'
-];
-
+// ══ CONSTANTS ═══════════════════════════════════════════════════════════════
+const STAGES = ['Base','Qualificação','Visita Agendada','Visita Realizada','Proposta / Negociação','Fechamento / Assinatura','Perdido'];
 const STAGE_COLORS = {
-  'Base': '#94a3b8',
-  'Qualificação': '#8B5E3C',
-  'Visita Agendada': '#3b82f6',
-  'Visita Realizada': '#8b5cf6',
-  'Proposta / Negociação': '#f97316',
-  'Fechamento / Assinatura': '#22c55e',
-  'Perdido': '#ef4444'
+  'Base':'#94a3b8','Qualificação':'#8B5E3C','Visita Agendada':'#3b82f6',
+  'Visita Realizada':'#8b5cf6','Proposta / Negociação':'#f97316',
+  'Fechamento / Assinatura':'#22c55e','Perdido':'#ef4444'
 };
+const ATIV_ICONS = { ligacao:'📞', visita:'🏠', email:'✉️', tarefa:'✅' };
+const ATIV_LABELS = { ligacao:'Ligação', visita:'Visita', email:'E-mail', tarefa:'Tarefa' };
 
+// ══ STATE ════════════════════════════════════════════════════════════════════
 let deals = [];
-let editingId = null;
-let supabaseUrl = '';
-let supabaseKey = '';
-let supabaseConnected = false;
+let activities = [];
+let editingDealId = null;
+let editingAtivId = null;
+let currentDealForAtiv = null;
+let ativFilter = 'todas';
+let supabaseUrl = '', supabaseKey = '', supabaseConnected = false;
+let currentUser = null;
+let gAccessToken = null;
+let attachments = []; // temp for current modal
 
-// ── INIT ───────────────────────────────────────────────────────────────────
+// ══ LOGIN ════════════════════════════════════════════════════════════════════
+let loginMode = 'login';
+
+function setLoginTab(mode, el) {
+  loginMode = mode;
+  document.querySelectorAll('.login-tab').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+  const nameField = document.getElementById('lName');
+  const btnText = document.getElementById('loginBtnText');
+  if (mode === 'register') {
+    nameField.style.display = 'block';
+    btnText.textContent = 'Criar conta';
+  } else {
+    nameField.style.display = 'none';
+    btnText.textContent = 'Entrar';
+  }
+  document.getElementById('loginErr').textContent = '';
+}
+
+async function doLogin() {
+  const email = document.getElementById('lEmail').value.trim();
+  const pass = document.getElementById('lPassword').value;
+  const err = document.getElementById('loginErr');
+  const btn = document.getElementById('loginBtn');
+
+  if (!email || !pass) { err.textContent = 'Preencha e-mail e senha.'; return; }
+
+  if (!supabaseConnected) {
+    // Allow bypass without Supabase — demo mode
+    currentUser = { email, name: email.split('@')[0] };
+    loginSuccess();
+    return;
+  }
+
+  btn.disabled = true;
+  btn.innerHTML = '<span class="loading-spinner" style="border-color:rgba(255,255,255,.3);border-top-color:white"></span>';
+
+  try {
+    const endpoint = loginMode === 'register' ? 'signup' : 'token?grant_type=password';
+    const res = await fetch(`${supabaseUrl}/auth/v1/${endpoint}`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', apikey: supabaseKey },
+      body: JSON.stringify({ email, password: pass })
+    });
+    const data = await res.json();
+    if (data.error || data.error_description) throw new Error(data.error_description || data.error);
+    currentUser = { email, id: data.user?.id, name: email.split('@')[0], token: data.access_token };
+    localStorage.setItem('owl_token', data.access_token || '');
+    loginSuccess();
+  } catch(e) {
+    err.textContent = e.message || 'Erro ao fazer login.';
+  }
+
+  btn.disabled = false;
+  btn.innerHTML = '<span id="loginBtnText">' + (loginMode === 'register' ? 'Criar conta' : 'Entrar') + '</span>';
+}
+
+function loginSuccess() {
+  document.getElementById('loginScreen').classList.add('hidden');
+  document.getElementById('userName').textContent = currentUser.name || currentUser.email;
+  document.getElementById('userEmail').textContent = currentUser.email;
+  document.getElementById('headerAvatar').textContent = (currentUser.name || currentUser.email)[0].toUpperCase();
+  loadDeals();
+  loadActivities();
+}
+
+function doLogout() {
+  currentUser = null;
+  localStorage.removeItem('owl_token');
+  document.getElementById('loginScreen').classList.remove('hidden');
+  deals = []; activities = [];
+}
+
+// ══ INIT ═════════════════════════════════════════════════════════════════════
 window.addEventListener('DOMContentLoaded', () => {
   loadCreds();
-  loadDeals();
   setToday();
+  // Auto-login if token stored and supabase ready
+  const token = localStorage.getItem('owl_token');
+  if (token && supabaseConnected) {
+    currentUser = { token, email: 'carregando…', name: '…' };
+    loginSuccess();
+  }
 });
 
 function setToday() {
   const d = new Date().toISOString().split('T')[0];
   document.getElementById('fDate').value = d;
+  const now = new Date();
+  now.setHours(now.getHours() + 1, 0, 0, 0);
+  document.getElementById('aDueDate').value = now.toISOString().slice(0,16);
 }
 
-// ── CREDENTIALS ────────────────────────────────────────────────────────────
+// ══ CREDENTIALS ══════════════════════════════════════════════════════════════
 function saveCreds() {
   supabaseUrl = document.getElementById('sbUrl').value.trim();
   supabaseKey = document.getElementById('sbKey').value.trim();
@@ -987,87 +1032,127 @@ function saveCreds() {
 function loadCreds() {
   supabaseUrl = localStorage.getItem('sb_url') || '';
   supabaseKey = localStorage.getItem('sb_key') || '';
+  const gcId = localStorage.getItem('gc_client_id') || '';
   if (supabaseUrl) document.getElementById('sbUrl').value = supabaseUrl;
   if (supabaseKey) document.getElementById('sbKey').value = supabaseKey;
-  if (supabaseUrl && supabaseKey) connectSupabase();
+  if (gcId) document.getElementById('gcClientId').value = gcId;
+  if (supabaseUrl && supabaseKey) testSupabase();
+}
+
+function saveGoogleCreds() {
+  localStorage.setItem('gc_client_id', document.getElementById('gcClientId').value.trim());
+}
+
+async function testSupabase() {
+  try {
+    const r = await fetch(`${supabaseUrl}/rest/v1/deals?select=id&limit=1`, {
+      headers: { apikey: supabaseKey, Authorization: `Bearer ${supabaseKey}` }
+    });
+    if (!r.ok) throw new Error();
+    supabaseConnected = true;
+    document.getElementById('sbStatus').className = 'status-dot ok';
+    document.getElementById('sbStatusText').textContent = 'Conectado ao Supabase!';
+  } catch {
+    supabaseConnected = false;
+  }
 }
 
 async function connectSupabase() {
   saveCreds();
-  if (!supabaseUrl || !supabaseKey) {
-    showToast('Preencha URL e chave do Supabase.', 'error'); return;
-  }
-  const dot = document.getElementById('sbStatus');
-  const txt = document.getElementById('sbStatusText');
-  dot.className = 'status-dot';
-  txt.textContent = 'Conectando…';
+  if (!supabaseUrl || !supabaseKey) { showToast('Preencha URL e chave.', 'error'); return; }
+  document.getElementById('sbStatus').className = 'status-dot';
+  document.getElementById('sbStatusText').textContent = 'Conectando…';
   try {
     const r = await fetch(`${supabaseUrl}/rest/v1/deals?select=id&limit=1`, {
       headers: { apikey: supabaseKey, Authorization: `Bearer ${supabaseKey}` }
     });
     if (!r.ok) throw new Error(r.status);
     supabaseConnected = true;
-    dot.className = 'status-dot ok';
-    txt.textContent = 'Conectado! Dados sincronizados com Supabase.';
-    showToast('Supabase conectado com sucesso!', 'success');
-    await loadDeals();
+    document.getElementById('sbStatus').className = 'status-dot ok';
+    document.getElementById('sbStatusText').textContent = 'Conectado! Login por e-mail/senha disponível.';
+    showToast('Supabase conectado!', 'success');
+    document.getElementById('loginMsg').textContent = 'Supabase conectado. Faça login com seu e-mail.';
   } catch(e) {
     supabaseConnected = false;
-    dot.className = 'status-dot err';
-    txt.textContent = 'Erro ao conectar. Verifique URL e chave.';
-    showToast('Erro ao conectar ao Supabase.', 'error');
+    document.getElementById('sbStatus').className = 'status-dot err';
+    document.getElementById('sbStatusText').textContent = 'Erro. Verifique URL e chave.';
+    showToast('Erro ao conectar.', 'error');
   }
 }
 
-// ── SUPABASE REQUESTS ──────────────────────────────────────────────────────
+// ══ SUPABASE FETCH ════════════════════════════════════════════════════════════
 async function sbFetch(path, options = {}) {
+  const token = currentUser?.token || supabaseKey;
   const res = await fetch(`${supabaseUrl}/rest/v1/${path}`, {
     ...options,
     headers: {
       'Content-Type': 'application/json',
       apikey: supabaseKey,
-      Authorization: `Bearer ${supabaseKey}`,
+      Authorization: `Bearer ${token}`,
       Prefer: 'return=representation',
       ...(options.headers || {})
     }
   });
-  if (!res.ok) {
-    const err = await res.text();
-    throw new Error(err);
-  }
+  if (!res.ok) throw new Error(await res.text());
   const text = await res.text();
   return text ? JSON.parse(text) : [];
 }
 
-// ── LOAD DEALS ─────────────────────────────────────────────────────────────
-async function loadDeals() {
-  if (supabaseConnected) {
-    try {
-      deals = await sbFetch('deals?order=created_at.desc');
-    } catch(e) {
-      console.error(e);
-      deals = getLocalDeals();
-    }
-  } else {
-    deals = getLocalDeals();
+// ══ GOOGLE AUTH ═══════════════════════════════════════════════════════════════
+function initGoogleAuth() {
+  const clientId = document.getElementById('gcClientId').value.trim();
+  if (!clientId) { showToast('Cole o Google OAuth Client ID primeiro.', 'error'); return; }
+  saveGoogleCreds();
+  const scope = encodeURIComponent('https://www.googleapis.com/auth/calendar.events https://www.googleapis.com/auth/drive.readonly');
+  const redirect = encodeURIComponent(location.origin + location.pathname);
+  const url = `https://accounts.google.com/o/oauth2/v2/auth?client_id=${clientId}&redirect_uri=${redirect}&response_type=token&scope=${scope}`;
+  window.open(url, '_blank', 'width=500,height=600');
+}
+
+// Handle OAuth redirect token
+window.addEventListener('load', () => {
+  const hash = window.location.hash;
+  if (hash.includes('access_token')) {
+    const params = new URLSearchParams(hash.slice(1));
+    gAccessToken = params.get('access_token');
+    localStorage.setItem('g_token', gAccessToken);
+    document.getElementById('gStatus').className = 'status-dot ok';
+    document.getElementById('gStatusText').textContent = 'Google autorizado! Agenda e Drive disponíveis.';
+    document.getElementById('drivePickerBtn').style.display = 'block';
+    showToast('Google autorizado com sucesso!', 'success');
+    history.replaceState(null, '', location.pathname);
   }
+  const storedG = localStorage.getItem('g_token');
+  if (storedG) {
+    gAccessToken = storedG;
+    document.getElementById('gStatus').className = 'status-dot ok';
+    document.getElementById('gStatusText').textContent = 'Google autorizado!';
+    document.getElementById('drivePickerBtn').style.display = 'block';
+  }
+});
+
+// ══ LOAD DATA ═════════════════════════════════════════════════════════════════
+async function loadDeals() {
+  if (supabaseConnected && currentUser?.token) {
+    try { deals = await sbFetch('deals?order=created_at.desc'); }
+    catch { deals = getLocal('crm_deals'); }
+  } else { deals = getLocal('crm_deals'); }
   renderAll();
 }
 
-function getLocalDeals() {
-  try { return JSON.parse(localStorage.getItem('crm_deals') || '[]'); } catch { return []; }
+async function loadActivities() {
+  if (supabaseConnected && currentUser?.token) {
+    try { activities = await sbFetch('activities?order=due_date.asc'); }
+    catch { activities = getLocal('crm_activities'); }
+  } else { activities = getLocal('crm_activities'); }
+  renderActivities();
 }
 
-function saveLocalDeals() {
-  localStorage.setItem('crm_deals', JSON.stringify(deals));
-}
+function getLocal(key) { try { return JSON.parse(localStorage.getItem(key) || '[]'); } catch { return []; } }
+function saveLocal(key, data) { localStorage.setItem(key, JSON.stringify(data)); }
 
-// ── RENDER ─────────────────────────────────────────────────────────────────
-function renderAll() {
-  renderKanban();
-  renderContacts();
-  updateResultsCount();
-}
+// ══ RENDER ALL ════════════════════════════════════════════════════════════════
+function renderAll() { renderKanban(); renderContacts(); updateResultsCount(); }
 
 function updateResultsCount() {
   document.getElementById('resultsCount').textContent = `Meus negócios: ${deals.length} resultado${deals.length !== 1 ? 's' : ''}`;
@@ -1075,145 +1160,103 @@ function updateResultsCount() {
 
 function formatBRL(v) {
   const n = parseFloat(String(v).replace(/\./g,'').replace(',','.')) || 0;
-  return n.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+  return n.toLocaleString('pt-BR', { style:'currency', currency:'BRL' });
 }
-
-function parseBRL(s) {
-  return parseFloat(String(s).replace(/[^\d,]/g,'').replace(',','.')) || 0;
-}
-
-function daysAgo(dateStr) {
-  if (!dateStr) return 0;
-  const d = new Date(dateStr);
-  const now = new Date();
-  return Math.max(0, Math.floor((now - d) / 86400000));
-}
-
-function fmtDate(dateStr) {
-  if (!dateStr) return '—';
-  const d = new Date(dateStr + 'T12:00:00');
-  return d.toLocaleDateString('pt-BR', { day:'2-digit', month:'short' });
-}
-
-function initials(name) {
-  return (name || '?').split(' ').map(w=>w[0]).slice(0,2).join('').toUpperCase();
-}
-
+function parseBRL(s) { return parseFloat(String(s).replace(/[^\d,]/g,'').replace(',','.')) || 0; }
+function daysAgo(d) { if (!d) return 0; return Math.max(0, Math.floor((new Date() - new Date(d)) / 86400000)); }
+function fmtDate(d) { if (!d) return '—'; return new Date(d+'T12:00:00').toLocaleDateString('pt-BR',{day:'2-digit',month:'short'}); }
+function fmtDateTime(d) { if (!d) return '—'; return new Date(d).toLocaleString('pt-BR',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'}); }
+function initials(n) { return (n||'?').split(' ').map(w=>w[0]).slice(0,2).join('').toUpperCase(); }
 function stageColor(s) { return STAGE_COLORS[s] || '#ccc'; }
 
-// ── KANBAN ─────────────────────────────────────────────────────────────────
-function renderKanban(filterText = '') {
+// ══ KANBAN ════════════════════════════════════════════════════════════════════
+function renderKanban(q = '') {
   const board = document.getElementById('kanbanBoard');
   board.innerHTML = '';
-  const q = filterText.toLowerCase();
-
+  const f = q.toLowerCase();
   STAGES.forEach(stage => {
-    const stageDeals = deals.filter(d =>
-      d.stage === stage &&
-      (!q || d.name.toLowerCase().includes(q) || (d.emp||'').toLowerCase().includes(q))
-    );
-
-    const total = stageDeals.reduce((s, d) => s + parseBRL(d.value), 0);
+    const sd = deals.filter(d => d.stage === stage && (!f || d.name.toLowerCase().includes(f) || (d.emp||'').toLowerCase().includes(f)));
+    const total = sd.reduce((s,d) => s + parseBRL(d.value), 0);
     const col = document.createElement('div');
     col.className = 'column';
-    col.dataset.stage = stage;
-
-    const isActive = stageDeals.length > 0;
     col.innerHTML = `
-      <div class="col-header ${isActive ? 'active-col' : ''}" style="border-bottom-color:${stageColor(stage)}">
+      <div class="col-header" style="border-bottom:3px solid ${stageColor(stage)}">
         <div class="col-title-row">
           <span style="width:8px;height:8px;border-radius:50%;background:${stageColor(stage)};display:inline-block;flex-shrink:0"></span>
-          ${stage} <span class="col-arrow">›</span>
+          ${stage}
         </div>
-        <div class="col-meta">
-          <strong>${stageDeals.length}</strong> negócio${stageDeals.length !== 1 ? 's' : ''} ·
-          <strong>${total.toLocaleString('pt-BR', {style:'currency',currency:'BRL'})}</strong>
-        </div>
+        <div class="col-meta"><strong>${sd.length}</strong> negócio${sd.length!==1?'s':''} · <strong>${total.toLocaleString('pt-BR',{style:'currency',currency:'BRL'})}</strong></div>
       </div>
-      <div class="col-cards" id="col-${stage.replace(/\s+/g,'-').replace(/\//g,'-')}"
-        ondragover="event.preventDefault()" ondrop="dropCard(event,'${stage}')">
-        ${stageDeals.length === 0 ? `<div class="empty-col"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 12h6M12 9v6"/></svg><span>Nenhum negócio</span></div>` : stageDeals.map(d => cardHTML(d)).join('')}
+      <div class="col-cards" ondragover="event.preventDefault()" ondrop="dropCard(event,'${stage}')">
+        ${sd.length===0?`<div class="empty-col"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 12h6M12 9v6"/></svg><span>Nenhum negócio</span></div>`:sd.map(d=>cardHTML(d)).join('')}
         <button class="card-add" onclick="openNewDeal('${stage}')">
           <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
           Adicionar negócio
         </button>
-      </div>
-    `;
+      </div>`;
     board.appendChild(col);
   });
 }
 
 function cardHTML(d) {
   const days = daysAgo(d.date);
+  const ativs = activities.filter(a => a.deal_id === d.id);
+  const pending = ativs.filter(a=>a.status==='pendente').length;
+  const done = ativs.filter(a=>a.status==='concluida').length;
+  const overdue = ativs.filter(a=>a.status==='atrasada').length;
+  const attachCount = (d.attachments||[]).length;
   return `
-    <div class="card" id="card-${d.id}" draggable="true"
-      ondragstart="dragStart(event,'${d.id}')"
-      ondragend="dragEnd(event)">
+    <div class="card" id="card-${d.id}" draggable="true" ondragstart="dragStart(event,'${d.id}')" ondragend="dragEnd(event)">
       <div class="card-top">
-        <div class="card-name">${d.name}${d.emp ? ` <span style="color:#aaa;font-weight:400">[${d.emp}]</span>` : ''}</div>
+        <div class="card-name">${d.name}${d.emp?` <span style="color:#aaa;font-weight:400">[${d.emp}]</span>`:''}</div>
         <div class="card-avatar">${initials(d.name)}</div>
       </div>
       <div class="card-value">${formatBRL(d.value)}</div>
-      <div class="card-meta">
-        <span>${fmtDate(d.date)}</span>
-        <span>${days} dia${days !== 1 ? 's' : ''}</span>
-      </div>
-      ${d.tag ? `<div><span class="card-tag ${d.tag}">📍 ${d.tag.charAt(0).toUpperCase()+d.tag.slice(1)}</span></div>` : ''}
-      <div class="card-tasks">
-        <span class="task-chip pending">□ 0</span>
-        <span class="task-chip done">✓ 1</span>
-        <span class="task-chip overdue">✕ 1</span>
-        <span style="margin-left:auto;cursor:pointer;color:#bbb;font-size:16px" onclick="openEditDeal('${d.id}')" title="Editar">✎</span>
-        <span style="cursor:pointer;color:#ffb3b3;font-size:14px;margin-left:6px" onclick="deleteDeal('${d.id}')" title="Excluir">🗑</span>
+      <div class="card-meta"><span>${fmtDate(d.date)}</span><span>${days} dia${days!==1?'s':''}</span></div>
+      ${d.tag?`<div><span class="card-tag ${d.tag}">📍 ${d.tag.charAt(0).toUpperCase()+d.tag.slice(1)}</span></div>`:''}
+      <div class="card-footer">
+        ${pending>0?`<span class="task-chip pending">□ ${pending}</span>`:''}
+        ${done>0?`<span class="task-chip done">✓ ${done}</span>`:''}
+        ${overdue>0?`<span class="task-chip overdue">✕ ${overdue}</span>`:''}
+        ${attachCount>0?`<span style="font-size:10px;color:#aaa">📎${attachCount}</span>`:''}
+        <div class="card-actions">
+          <button class="card-btn" onclick="openEditDeal('${d.id}')" title="Editar">✎</button>
+          <button class="card-btn" onclick="deleteDeal('${d.id}')" title="Excluir" style="color:#ffb3b3">🗑</button>
+        </div>
       </div>
     </div>`;
 }
 
-// ── DRAG & DROP ────────────────────────────────────────────────────────────
+// Drag & Drop
 let draggingId = null;
-
-function dragStart(e, id) {
-  draggingId = id;
-  document.getElementById('card-'+id)?.classList.add('dragging');
-  e.dataTransfer.effectAllowed = 'move';
-}
-
-function dragEnd(e) {
-  if (draggingId) document.getElementById('card-'+draggingId)?.classList.remove('dragging');
-  draggingId = null;
-}
-
+function dragStart(e,id) { draggingId=id; document.getElementById('card-'+id)?.classList.add('dragging'); e.dataTransfer.effectAllowed='move'; }
+function dragEnd() { if(draggingId) document.getElementById('card-'+draggingId)?.classList.remove('dragging'); draggingId=null; }
 async function dropCard(e, stage) {
   e.preventDefault();
   if (!draggingId) return;
-  const deal = deals.find(d => d.id === draggingId);
-  if (!deal || deal.stage === stage) return;
+  const deal = deals.find(d=>d.id===draggingId);
+  if (!deal || deal.stage===stage) return;
   deal.stage = stage;
-  if (supabaseConnected) {
-    try {
-      await sbFetch(`deals?id=eq.${deal.id}`, { method: 'PATCH', body: JSON.stringify({ stage }) });
-    } catch(err) { console.error(err); }
+  if (supabaseConnected && currentUser?.token) {
+    try { await sbFetch(`deals?id=eq.${deal.id}`,{method:'PATCH',body:JSON.stringify({stage})}); } catch(err){}
   }
-  saveLocalDeals();
+  saveLocal('crm_deals', deals);
   renderAll();
   showToast(`Movido para "${stage}"`, 'success');
 }
 
-// ── CONTACTS TABLE ─────────────────────────────────────────────────────────
-function renderContacts(filterText = '') {
-  const tbody = document.getElementById('contactsTable');
-  const q = filterText.toLowerCase();
-  const filtered = deals.filter(d =>
-    !q || d.name.toLowerCase().includes(q) || (d.emp||'').toLowerCase().includes(q)
-  );
-  document.getElementById('contactCount').textContent = `${filtered.length} negócio${filtered.length !== 1 ? 's' : ''}`;
-  tbody.innerHTML = filtered.length === 0 ?
-    `<tr><td colspan="6" style="text-align:center;color:#aaa;padding:32px">Nenhum negócio encontrado.</td></tr>` :
-    filtered.map(d => `
+// ══ CONTACTS TABLE ════════════════════════════════════════════════════════════
+function renderContacts(q='') {
+  const f = q.toLowerCase();
+  const filtered = deals.filter(d => !f || d.name.toLowerCase().includes(f) || (d.emp||'').toLowerCase().includes(f));
+  document.getElementById('contactCount').textContent = `${filtered.length} negócio${filtered.length!==1?'s':''}`;
+  document.getElementById('contactsTable').innerHTML = filtered.length===0
+    ? `<tr><td colspan="6" style="text-align:center;color:#aaa;padding:32px">Nenhum negócio encontrado.</td></tr>`
+    : filtered.map(d=>`
       <tr>
         <td><div class="contact-name-cell">
           <div class="mini-avatar" style="background:${stageColor(d.stage)}22;color:${stageColor(d.stage)}">${initials(d.name)}</div>
-          <div><div>${d.name}</div>${d.emp ? `<div style="font-size:11px;color:#aaa">${d.emp}</div>` : ''}</div>
+          <div><div>${d.name}</div>${d.emp?`<div style="font-size:11px;color:#aaa">${d.emp}</div>`:''}</div>
         </div></td>
         <td style="font-weight:600">${formatBRL(d.value)}</td>
         <td><span class="stage-badge" style="background:${stageColor(d.stage)}22;color:${stageColor(d.stage)}">${d.stage}</span></td>
@@ -1225,13 +1268,97 @@ function renderContacts(filterText = '') {
         </td>
       </tr>`).join('');
 }
-
 function filterContacts(v) { renderContacts(v); }
 function onGlobalSearch(v) { renderKanban(v); renderContacts(v); }
 
-// ── MODAL ──────────────────────────────────────────────────────────────────
-function openNewDeal(stage = 'Qualificação') {
-  editingId = null;
+// ══ ACTIVITIES ════════════════════════════════════════════════════════════════
+function renderActivities(filter = ativFilter) {
+  ativFilter = filter;
+  let list = [...activities];
+  if (filter !== 'todas') {
+    if (['pendente','concluida','atrasada'].includes(filter)) list = list.filter(a=>a.status===filter);
+    else list = list.filter(a=>a.type===filter);
+  }
+  document.getElementById('ativCount').textContent = `${list.length} atividade${list.length!==1?'s':''}`;
+  document.getElementById('ativList').innerHTML = list.length===0
+    ? `<div style="text-align:center;color:#aaa;padding:40px;font-size:13px">Nenhuma atividade encontrada.</div>`
+    : list.map(a => ativHTML(a)).join('');
+}
+
+function ativHTML(a) {
+  const deal = deals.find(d=>d.id===a.deal_id);
+  const gcUrl = makeGCalUrl(a);
+  return `
+    <div class="ativ-item ${a.status==='concluida'?'done-item':''}" id="ativ-${a.id}">
+      <button class="ativ-done-btn ${a.status==='concluida'?'done':''}" onclick="toggleActivity('${a.id}')" title="Marcar concluída">
+        ${a.status==='concluida'?'✓':''}
+      </button>
+      <div class="ativ-icon ${a.type}">${ATIV_ICONS[a.type]||'📋'}</div>
+      <div class="ativ-body">
+        <div class="ativ-title">${a.title}</div>
+        <div class="ativ-sub">
+          <span>🏷️ ${ATIV_LABELS[a.type]||a.type}</span>
+          ${deal?`<span>🔗 ${deal.name}</span>`:''}
+          ${a.due_date?`<span>🕐 ${fmtDateTime(a.due_date)}</span>`:''}
+          ${a.notes?`<span>📝 ${a.notes.slice(0,50)}${a.notes.length>50?'…':''}</span>`:''}
+        </div>
+      </div>
+      <div class="ativ-right">
+        <span class="ativ-status ${a.status}">${a.status}</span>
+        <div style="display:flex;gap:6px;margin-top:2px">
+          <a href="${gcUrl}" target="_blank" title="Abrir no Google Agenda" style="font-size:16px;text-decoration:none">🗓️</a>
+          <button class="card-btn" onclick="openEditActivity('${a.id}')" title="Editar" style="opacity:.6">✎</button>
+          <button class="card-btn" onclick="deleteActivity('${a.id}')" title="Excluir" style="color:#ffb3b3;opacity:.7">🗑</button>
+        </div>
+      </div>
+    </div>`;
+}
+
+function makeGCalUrl(a) {
+  const title = encodeURIComponent(a.title || 'Atividade');
+  const details = encodeURIComponent((a.notes||'') + (a.deal_id ? '\n\nNegócio: ' + (deals.find(d=>d.id===a.deal_id)?.name||'') : ''));
+  let dates = '';
+  if (a.due_date) {
+    const start = new Date(a.due_date);
+    const end = new Date(start.getTime() + 60*60000);
+    dates = `${start.toISOString().replace(/[-:]/g,'').slice(0,15)}Z/${end.toISOString().replace(/[-:]/g,'').slice(0,15)}Z`;
+  }
+  return `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${title}&details=${details}${dates?'&dates='+dates:''}`;
+}
+
+function filterActivities(f, el) {
+  document.querySelectorAll('.filter-chip').forEach(c=>c.classList.remove('active'));
+  el.classList.add('active');
+  renderActivities(f);
+}
+
+async function toggleActivity(id) {
+  const a = activities.find(x=>x.id===id);
+  if (!a) return;
+  a.status = a.status==='concluida' ? 'pendente' : 'concluida';
+  if (supabaseConnected && currentUser?.token) {
+    try { await sbFetch(`activities?id=eq.${id}`,{method:'PATCH',body:JSON.stringify({status:a.status})}); } catch{}
+  }
+  saveLocal('crm_activities', activities);
+  renderActivities();
+  renderKanban();
+}
+
+async function deleteActivity(id) {
+  if (!confirm('Excluir esta atividade?')) return;
+  activities = activities.filter(a=>a.id!==id);
+  if (supabaseConnected && currentUser?.token) {
+    try { await sbFetch(`activities?id=eq.${id}`,{method:'DELETE'}); } catch{}
+  }
+  saveLocal('crm_activities', activities);
+  renderActivities();
+  renderKanban();
+}
+
+// ══ DEAL MODAL ════════════════════════════════════════════════════════════════
+function openNewDeal(stage='Qualificação') {
+  editingDealId = null;
+  attachments = [];
   document.getElementById('modalTitle').textContent = 'Novo Negócio';
   document.getElementById('saveBtnText').textContent = 'Salvar negócio';
   document.getElementById('fName').value = '';
@@ -1239,140 +1366,297 @@ function openNewDeal(stage = 'Qualificação') {
   document.getElementById('fValue').value = '';
   document.getElementById('fStage').value = stage;
   document.getElementById('fTag').value = '';
+  document.getElementById('fNotes').value = '';
   setToday();
+  renderAttachments();
+  renderDealActivities(null);
+  setModalTab(document.querySelector('.modal-tab'), 'tab-dados');
   document.getElementById('dealModal').classList.add('open');
-  setTimeout(() => document.getElementById('fName').focus(), 100);
+  setTimeout(()=>document.getElementById('fName').focus(), 100);
 }
 
 function openEditDeal(id) {
-  const d = deals.find(x => x.id === id);
+  const d = deals.find(x=>x.id===id);
   if (!d) return;
-  editingId = id;
+  editingDealId = id;
+  attachments = [...(d.attachments||[])];
   document.getElementById('modalTitle').textContent = 'Editar Negócio';
   document.getElementById('saveBtnText').textContent = 'Atualizar';
-  document.getElementById('fName').value = d.name || '';
-  document.getElementById('fEmp').value = d.emp || '';
-  document.getElementById('fValue').value = d.value || '';
-  document.getElementById('fStage').value = d.stage || 'Base';
-  document.getElementById('fTag').value = d.tag || '';
-  document.getElementById('fDate').value = d.date || '';
+  document.getElementById('fName').value = d.name||'';
+  document.getElementById('fEmp').value = d.emp||'';
+  document.getElementById('fValue').value = d.value||'';
+  document.getElementById('fStage').value = d.stage||'Base';
+  document.getElementById('fTag').value = d.tag||'';
+  document.getElementById('fDate').value = d.date||'';
+  document.getElementById('fNotes').value = d.notes||'';
+  renderAttachments();
+  renderDealActivities(id);
+  setModalTab(document.querySelector('.modal-tab'), 'tab-dados');
   document.getElementById('dealModal').classList.add('open');
 }
-
-function closeModal() {
-  document.getElementById('dealModal').classList.remove('open');
-}
-
-document.getElementById('dealModal').addEventListener('click', e => {
-  if (e.target === e.currentTarget) closeModal();
-});
 
 async function saveDeal() {
   const name = document.getElementById('fName').value.trim();
   if (!name) { showToast('Informe o nome do cliente.', 'error'); return; }
-
   const payload = {
     name,
     emp: document.getElementById('fEmp').value.trim(),
     value: document.getElementById('fValue').value,
     stage: document.getElementById('fStage').value,
     tag: document.getElementById('fTag').value,
-    date: document.getElementById('fDate').value
+    date: document.getElementById('fDate').value,
+    notes: document.getElementById('fNotes').value,
+    attachments
   };
 
-  const btn = document.querySelector('#dealModal .btn-primary');
-  btn.disabled = true;
-  btn.innerHTML = '<span class="loading-spinner"></span>';
+  const btn = document.getElementById('saveDealBtn');
+  btn.disabled = true; btn.innerHTML = '<span class="loading-spinner"></span>';
 
   try {
-    if (editingId) {
-      const idx = deals.findIndex(d => d.id === editingId);
-      if (idx > -1) deals[idx] = { ...deals[idx], ...payload };
-      if (supabaseConnected) {
-        await sbFetch(`deals?id=eq.${editingId}`, { method: 'PATCH', body: JSON.stringify(payload) });
-      }
+    if (editingDealId) {
+      const idx = deals.findIndex(d=>d.id===editingDealId);
+      if (idx>-1) deals[idx] = {...deals[idx], ...payload};
+      if (supabaseConnected && currentUser?.token) await sbFetch(`deals?id=eq.${editingDealId}`,{method:'PATCH',body:JSON.stringify(payload)});
       showToast('Negócio atualizado!', 'success');
     } else {
-      const newDeal = { id: crypto.randomUUID(), ...payload, created_at: new Date().toISOString() };
-      if (supabaseConnected) {
-        const res = await sbFetch('deals', { method: 'POST', body: JSON.stringify(newDeal) });
-        if (res[0]) newDeal.id = res[0].id;
+      const nd = {id:crypto.randomUUID(), user_id:currentUser?.id||null, ...payload, created_at:new Date().toISOString()};
+      if (supabaseConnected && currentUser?.token) {
+        const res = await sbFetch('deals',{method:'POST',body:JSON.stringify(nd)});
+        if (res[0]) nd.id = res[0].id;
       }
-      deals.unshift(newDeal);
+      deals.unshift(nd);
       showToast('Negócio criado!', 'success');
     }
-  } catch(e) {
-    console.error(e);
-    showToast('Erro ao salvar. Verifique o Supabase.', 'error');
-  }
+  } catch(e) { showToast('Erro ao salvar.', 'error'); console.error(e); }
 
-  saveLocalDeals();
+  saveLocal('crm_deals', deals);
   renderAll();
-  closeModal();
-  btn.disabled = false;
-  btn.innerHTML = '<span id="saveBtnText">Salvar negócio</span>';
+  closeModal('dealModal');
+  btn.disabled=false; btn.innerHTML='<span id="saveBtnText">Salvar negócio</span>';
 }
 
 async function deleteDeal(id) {
-  if (!confirm('Excluir este negócio?')) return;
-  deals = deals.filter(d => d.id !== id);
-  if (supabaseConnected) {
-    try { await sbFetch(`deals?id=eq.${id}`, { method: 'DELETE' }); } catch(e) { console.error(e); }
+  if (!confirm('Excluir este negócio e todas as suas atividades?')) return;
+  deals = deals.filter(d=>d.id!==id);
+  activities = activities.filter(a=>a.deal_id!==id);
+  if (supabaseConnected && currentUser?.token) {
+    try { await sbFetch(`deals?id=eq.${id}`,{method:'DELETE'}); } catch{}
   }
-  saveLocalDeals();
-  renderAll();
+  saveLocal('crm_deals', deals);
+  saveLocal('crm_activities', activities);
+  renderAll(); renderActivities();
   showToast('Negócio excluído.', 'success');
 }
 
-// ── VIEWS ──────────────────────────────────────────────────────────────────
-function switchView(v) {
-  document.querySelectorAll('.view-kanban,.view-contacts,.view-config').forEach(el => {
-    el.style.display = 'none';
-    el.style.flex = '';
-  });
-  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+// ══ ATTACHMENTS ═══════════════════════════════════════════════════════════════
+function renderAttachments() {
+  const list = document.getElementById('attachmentList');
+  list.innerHTML = attachments.length===0
+    ? `<div style="font-size:12px;color:#ccc;text-align:center;padding:8px">Nenhum arquivo anexado.</div>`
+    : attachments.map((a,i) => {
+        const icon = a.name?.match(/\.(pdf)$/i) ? '📄' : a.name?.match(/\.(png|jpg|jpeg|gif|webp)$/i) ? '🖼️' : '📎';
+        return `<div class="attachment-item">
+          <span class="attachment-icon">${icon}</span>
+          <span class="attachment-name">${a.name}</span>
+          <a class="attachment-open" href="${a.url}" target="_blank">Abrir</a>
+          <button class="attachment-remove" onclick="removeAttachment(${i})">✕</button>
+        </div>`;
+      }).join('');
+}
 
-  const map = { kanban: 0, contacts: 1, config: 2 };
-  document.querySelectorAll('.nav-btn')[map[v]]?.classList.add('active');
+function addAttachment() {
+  const name = document.getElementById('newAttachName').value.trim();
+  const url = document.getElementById('newAttachUrl').value.trim();
+  if (!url) { showToast('Cole a URL do arquivo.', 'error'); return; }
+  attachments.push({ name: name||url.split('/').pop()||'Arquivo', url });
+  document.getElementById('newAttachName').value = '';
+  document.getElementById('newAttachUrl').value = '';
+  renderAttachments();
+  showToast('Arquivo adicionado!', 'success');
+}
 
-  if (v === 'kanban') {
-    const el = document.querySelector('.view-kanban');
-    el.style.display = 'flex'; el.style.flex = '1';
-  } else if (v === 'contacts') {
-    document.querySelector('.view-contacts').style.display = 'block';
-    renderContacts();
-  } else {
-    document.querySelector('.view-config').style.display = 'block';
+function removeAttachment(i) {
+  attachments.splice(i,1);
+  renderAttachments();
+}
+
+function openDrivePicker() {
+  if (!gAccessToken) { showToast('Autorize o Google primeiro.', 'error'); return; }
+  // Google Drive Picker API
+  const script = document.createElement('script');
+  script.src = 'https://apis.google.com/js/api.js';
+  script.onload = () => {
+    gapi.load('picker', () => {
+      const picker = new google.picker.PickerBuilder()
+        .addView(google.picker.ViewId.DOCS)
+        .setOAuthToken(gAccessToken)
+        .setCallback(pickerCallback)
+        .build();
+      picker.setVisible(true);
+    });
+  };
+  document.head.appendChild(script);
+}
+
+function pickerCallback(data) {
+  if (data.action === google.picker.Action.PICKED) {
+    data.docs.forEach(doc => {
+      attachments.push({ name: doc.name, url: `https://drive.google.com/file/d/${doc.id}/view` });
+    });
+    renderAttachments();
+    showToast('Arquivo(s) do Drive adicionado(s)!', 'success');
   }
 }
 
+// ══ ACTIVITY MODAL ════════════════════════════════════════════════════════════
+function populateDealSelect(selectedId) {
+  const sel = document.getElementById('aDeal');
+  sel.innerHTML = `<option value="">— Nenhum —</option>` +
+    deals.map(d=>`<option value="${d.id}" ${d.id===selectedId?'selected':''}>${d.name}${d.emp?` [${d.emp}]`:''}</option>`).join('');
+}
+
+function openNewActivity(dealId) {
+  editingAtivId = null;
+  currentDealForAtiv = dealId||null;
+  document.getElementById('ativModalTitle').textContent = 'Nova Atividade';
+  document.getElementById('saveAtivBtnText').textContent = 'Salvar atividade';
+  document.getElementById('aTitle').value = '';
+  document.getElementById('aType').value = 'ligacao';
+  document.getElementById('aStatus').value = 'pendente';
+  document.getElementById('aNotes').value = '';
+  setToday();
+  populateDealSelect(dealId||null);
+  document.getElementById('ativModal').classList.add('open');
+  setTimeout(()=>document.getElementById('aTitle').focus(), 100);
+}
+
+function openNewActivityForDeal() {
+  closeModal('dealModal');
+  openNewActivity(editingDealId);
+}
+
+function openEditActivity(id) {
+  const a = activities.find(x=>x.id===id);
+  if (!a) return;
+  editingAtivId = id;
+  document.getElementById('ativModalTitle').textContent = 'Editar Atividade';
+  document.getElementById('saveAtivBtnText').textContent = 'Atualizar';
+  document.getElementById('aTitle').value = a.title||'';
+  document.getElementById('aType').value = a.type||'ligacao';
+  document.getElementById('aStatus').value = a.status||'pendente';
+  document.getElementById('aNotes').value = a.notes||'';
+  document.getElementById('aDueDate').value = a.due_date ? a.due_date.slice(0,16) : '';
+  populateDealSelect(a.deal_id);
+  document.getElementById('ativModal').classList.add('open');
+}
+
+async function saveActivity() {
+  const title = document.getElementById('aTitle').value.trim();
+  if (!title) { showToast('Informe o título da atividade.', 'error'); return; }
+  const payload = {
+    title, type: document.getElementById('aType').value,
+    deal_id: document.getElementById('aDeal').value || null,
+    due_date: document.getElementById('aDueDate').value || null,
+    status: document.getElementById('aStatus').value,
+    notes: document.getElementById('aNotes').value
+  };
+
+  const btn = document.getElementById('saveAtivBtn');
+  btn.disabled=true; btn.innerHTML='<span class="loading-spinner"></span>';
+
+  try {
+    if (editingAtivId) {
+      const idx = activities.findIndex(a=>a.id===editingAtivId);
+      if (idx>-1) activities[idx] = {...activities[idx], ...payload};
+      if (supabaseConnected && currentUser?.token) await sbFetch(`activities?id=eq.${editingAtivId}`,{method:'PATCH',body:JSON.stringify(payload)});
+      showToast('Atividade atualizada!', 'success');
+    } else {
+      const na = {id:crypto.randomUUID(), user_id:currentUser?.id||null, ...payload, created_at:new Date().toISOString()};
+      if (supabaseConnected && currentUser?.token) {
+        const res = await sbFetch('activities',{method:'POST',body:JSON.stringify(na)});
+        if (res[0]) na.id = res[0].id;
+      }
+      activities.unshift(na);
+      showToast('Atividade criada!', 'success');
+    }
+  } catch(e) { showToast('Erro ao salvar atividade.', 'error'); console.error(e); }
+
+  saveLocal('crm_activities', activities);
+  renderActivities(); renderKanban();
+  closeModal('ativModal');
+  btn.disabled=false; btn.innerHTML='<span id="saveAtivBtnText">Salvar atividade</span>';
+}
+
+function renderDealActivities(dealId) {
+  const list = document.getElementById('dealActivitiesList');
+  if (!dealId) { list.innerHTML = `<div style="font-size:12px;color:#ccc;text-align:center;padding:12px">Salve o negócio primeiro para adicionar atividades.</div>`; return; }
+  const da = activities.filter(a=>a.deal_id===dealId);
+  list.innerHTML = da.length===0
+    ? `<div style="font-size:12px;color:#ccc;text-align:center;padding:12px">Nenhuma atividade vinculada.</div>`
+    : da.map(a=>`
+        <div class="modal-ativ-item ${a.status==='concluida'?'done':''}">
+          <span>${ATIV_ICONS[a.type]||'📋'}</span>
+          <div style="flex:1"><div>${a.title}</div><div style="font-size:10px;color:#aaa">${a.status} ${a.due_date?'· '+fmtDateTime(a.due_date):''}</div></div>
+          <button class="card-btn" onclick="openEditActivity('${a.id}');closeModal('dealModal')" style="opacity:.6">✎</button>
+        </div>`).join('');
+}
+
+// ══ VIEWS ════════════════════════════════════════════════════════════════════
+function switchView(v) {
+  document.querySelectorAll('.view-kanban,.view-contacts,.view-ativ,.view-config').forEach(el=>{
+    el.style.display='none'; el.style.flex='';
+  });
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+  const map = {kanban:0,ativ:1,contacts:2,config:3};
+  document.querySelectorAll('.nav-btn')[map[v]]?.classList.add('active');
+  if (v==='kanban') { const el=document.querySelector('.view-kanban'); el.style.display='flex'; el.style.flex='1'; }
+  else if (v==='contacts') { document.querySelector('.view-contacts').style.display='block'; renderContacts(); }
+  else if (v==='ativ') { document.querySelector('.view-ativ').style.display='flex'; document.querySelector('.view-ativ').style.flex='1'; renderActivities(); }
+  else if (v==='config') { document.querySelector('.view-config').style.display='block'; }
+}
+
 function setTab(el, tab) {
-  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
   el.classList.add('active');
-  if (tab === 'contatos') switchView('contacts');
-  else if (tab === 'pipeline') switchView('kanban');
+  if (tab==='contatos') switchView('contacts');
+  else if (tab==='pipeline') switchView('kanban');
+  else if (tab==='atividades') switchView('ativ');
 }
 
-// ── UTILS ──────────────────────────────────────────────────────────────────
+// ══ MODAL TABS ════════════════════════════════════════════════════════════════
+function setModalTab(el, targetId) {
+  document.querySelectorAll('.modal-tab').forEach(t=>t.classList.remove('active'));
+  document.querySelectorAll('.modal-tab-content').forEach(c=>c.classList.remove('active'));
+  if (el) el.classList.add('active');
+  const target = document.getElementById(targetId);
+  if (target) target.classList.add('active');
+}
+
+// ══ MODAL CLOSE ═══════════════════════════════════════════════════════════════
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+document.querySelectorAll('.modal-overlay').forEach(o => {
+  o.addEventListener('click', e => { if (e.target===e.currentTarget) closeModal(e.currentTarget.id); });
+});
+
+// ══ UTILS ════════════════════════════════════════════════════════════════════
 function maskCurrency(input) {
-  let v = input.value.replace(/\D/g, '');
-  if (!v) { input.value = ''; return; }
-  v = (parseInt(v) / 100).toFixed(2);
-  input.value = parseFloat(v).toLocaleString('pt-BR', { minimumFractionDigits: 2 });
+  let v = input.value.replace(/\D/g,'');
+  if (!v) { input.value=''; return; }
+  v = (parseInt(v)/100).toFixed(2);
+  input.value = parseFloat(v).toLocaleString('pt-BR',{minimumFractionDigits:2});
 }
 
-function showToast(msg, type = 'success') {
+function showToast(msg, type='success') {
   const t = document.getElementById('toast');
   t.textContent = msg;
   t.className = `toast ${type} show`;
   clearTimeout(t._timer);
-  t._timer = setTimeout(() => t.classList.remove('show'), 3000);
+  t._timer = setTimeout(()=>t.classList.remove('show'), 3200);
 }
 
-// ── KEYBOARD ──────────────────────────────────────────────────────────────
 document.addEventListener('keydown', e => {
-  if (e.key === 'Escape') closeModal();
-  if ((e.ctrlKey || e.metaKey) && e.key === 'n') { e.preventDefault(); openNewDeal(); }
+  if (e.key==='Escape') { document.querySelectorAll('.modal-overlay.open').forEach(m=>m.classList.remove('open')); }
+  if ((e.ctrlKey||e.metaKey) && e.key==='n') { e.preventDefault(); openNewDeal(); }
 });
 </script>
 </body>
